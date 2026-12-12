@@ -1,0 +1,662 @@
+<div id="hitsuji" lang="ja" data-tags="{{Tags}}">
+  <main>
+    <!-- 顶部词头盒：假名/音调 + 音频 在上，单词在中，例句在下 -->
+    <div class="def-header">
+      <div class="dh-vocab">
+        <div class="top-meta" id="top-meta">
+          <span class="pitch" id="pitch-display"></span>
+          <span id="raw-furigana" style="display:none">{{kana:ExpressionFurigana}}</span>
+          <span id="raw-reading" style="display:none">{{ExpressionReading}}</span>
+          <span id="raw-pitch-cat" style="display:none">{{PitchCategories}}</span>
+          <span id="pitch-tags">{{PitchPosition}}</span>
+          <span class="meta-divider" id="meta-divider"></span>
+          <span class="audio-buttons" id="audio-buttons">{{ExpressionAudio}}<span class="fushi-sentence-audio">{{SentenceAudio}}</span></span>
+        </div>
+
+        <div class="vocab" id="vocab-word">{{Expression}}</div>
+
+        <div class="sentence-wrap blur-active" id="back-sentence-wrap" title="悬停预览 / 点击切换遮罩">
+          <div class="sentence-content back-sentence">
+            {{#SentenceFurigana}}{{furigana:SentenceFurigana}}{{/SentenceFurigana}}
+            {{^SentenceFurigana}}{{#Sentence}}{{furigana:Sentence}}{{/Sentence}}{{^Sentence}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/Sentence}}{{/SentenceFurigana}}
+          </div>
+        </div>
+      </div>
+
+      {{#Picture}}
+      <div class="dh-image">
+        <div class="image tappable {{Tags}}" id="pic-box">{{Picture}}</div>
+      </div>
+      {{/Picture}}
+    </div>
+
+    <!-- 词典释义区：顶部 (1/N) 词典名 + < > 翻页 -->
+    <div class="main-def" id="main-def">
+      <div class="dict-toolbar hidden" id="dict-toolbar">
+        <div class="dict-meta">
+          <span class="dict-counter" id="dict-counter"></span>
+          <span class="dict-name" id="dict-name"></span>
+        </div>
+        <div class="dict-nav hidden" id="dict-nav">
+          <button type="button" class="dict-btn" id="dict-prev" aria-label="上一本词典">&#8249;</button>
+          <button type="button" class="dict-btn" id="dict-next" aria-label="下一本词典">&#8250;</button>
+        </div>
+      </div>
+
+      {{#DefinitionPicture}}
+      <div class="def-image tappable">{{DefinitionPicture}}</div>
+      {{/DefinitionPicture}}
+
+      <div class="definition" id="definition-root">
+        {{#SelectionText}}
+        <div class="dict-source" id="selection" data-display-name="划词释义">{{SelectionText}}</div>
+        {{/SelectionText}}
+        {{#MainDefinition}}
+        <div class="dict-source" id="primary" data-display-name="主释义">{{MainDefinition}}</div>
+        {{/MainDefinition}}
+        {{#Glossary}}
+        <div class="dict-source" id="glossaries" data-display-name="词典">{{Glossary}}</div>
+        {{/Glossary}}
+      </div>
+    </div>
+
+    <!-- 图片灯箱 -->
+    <div class="modal-bg tappable" id="modal-bg">
+      <div class="img-popup" id="img-popup"></div>
+    </div>
+
+    {{#MiscInfo}}
+    <details class="misc-details" id="misc-details">
+      <summary>Source</summary>
+      <div class="misc-info">{{MiscInfo}}</div>
+    </details>
+    {{/MiscInfo}}
+  </main>
+
+  <footer>
+    {{#Tags}}
+    <div class="tags-container" id="tags-container"></div>
+    {{/Tags}}
+  </footer>
+</div>
+
+<script>
+(function() {
+  function getCssOption(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+    if (!val) return fallback;
+    return val.trim().replace(/^['"]|['"]$/g, "").trim().toLowerCase() || fallback;
+  }
+
+  function setupSentenceBlur() {
+    const hitsuji = document.getElementById("hitsuji");
+    const tags = (hitsuji?.dataset.tags || "").toLowerCase().split(/\s+/);
+    const blurMode = getCssOption("--sentence-blur", "on");
+    const isNSFW = tags.includes("nsfw");
+    const wrap = document.getElementById("back-sentence-wrap");
+    if (!wrap) return;
+
+    if (!wrap.textContent.trim()) {
+      wrap.classList.add("is-empty");
+      wrap.classList.remove("blur-active");
+      return;
+    }
+
+    if (blurMode === "on" || (blurMode === "nsfw" && isNSFW)) {
+      wrap.classList.add("blur-active");
+      requestAnimationFrame(() => wrap.classList.add("blur-animated"));
+      wrap.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, video, audio")) return;
+        if (window.getSelection && String(window.getSelection()).length) return;
+        wrap.classList.toggle("unblurred");
+      });
+    } else {
+      wrap.classList.remove("blur-active");
+    }
+  }
+
+  function setupDictPagination() {
+    window.__hitsujiDictStep = null;
+    const root = document.getElementById("definition-root");
+    const toolbar = document.getElementById("dict-toolbar");
+    const counterEl = document.getElementById("dict-counter");
+    const nameEl = document.getElementById("dict-name");
+    const navEl = document.getElementById("dict-nav");
+    const prevBtn = document.getElementById("dict-prev");
+    const nextBtn = document.getElementById("dict-next");
+    if (!root) return;
+
+    const entries = [];
+    const seenPrimaryDicts = new Set();
+    const allHideables = [];
+
+    function hasStructuredMarkup(el) {
+      return Boolean(el.querySelector("[data-sc-name], [data-sc-class], [data-sc-content], :scope > i"));
+    }
+
+    function isBlankNode(node) {
+      return !node.textContent.trim() && !(node.nodeType === 1 && node.querySelector("img, video, audio"));
+    }
+
+    function wrapExtraSiblings(container, listEl, beforeList) {
+      const nodes = [];
+      if (!listEl) return null;
+      let cur = beforeList ? container.firstChild : listEl.nextSibling;
+      const stop = beforeList ? listEl : null;
+      while (cur && cur !== stop) {
+        const next = cur.nextSibling;
+        const isStyle = cur.nodeType === 1 && (cur.tagName === "STYLE" || cur.tagName === "SCRIPT");
+        if (!isStyle) {
+          if (isBlankNode(cur)) {
+            if (cur.nodeType === 1) cur.classList.add("dict-hidden");
+          } else {
+            nodes.push(cur);
+          }
+        }
+        cur = next;
+      }
+      if (nodes.length === 0) return null;
+      const wrapper = document.createElement("div");
+      wrapper.className = "user-note-block";
+      nodes[0].parentNode.insertBefore(wrapper, nodes[0]);
+      nodes.forEach(n => wrapper.appendChild(n));
+      return wrapper;
+    }
+
+    function isUserNoteLi(li, rawDict, isStruct, seenDictCounts, structuredDicts, hasExtraNodes) {
+      if (!rawDict) return true;
+      if (/^JMdict/i.test(rawDict) && li && (li.querySelector("ul ul, b, strong, p, div, h1, h2, h3, h4") || /[“”：，。！？【】]/.test(li.textContent))) {
+        return true;
+      }
+      if (seenDictCounts.has(rawDict) && ((structuredDicts.has(rawDict) && !isStruct) || hasExtraNodes)) {
+        return true;
+      }
+      return false;
+    }
+
+    function splitNoteByDivider(containerEl) {
+      // 允许用户在自定义笔记里用独立一行的 "---" 或 <hr> 手动分页，彻底告别编辑器的缩进烦恼
+      const children = Array.from(containerEl.childNodes);
+      const hasDivider = children.some(n =>
+        (n.nodeType === 1 && n.tagName === "HR") ||
+        (n.nodeType === 1 && /^\s*-{3,}\s*$/.test(n.textContent) && !n.querySelector("img, ul, ol")) ||
+        (n.nodeType === 3 && /^\s*-{3,}\s*$/.test(n.textContent))
+      );
+      if (!hasDivider) return [containerEl];
+
+      const pages = [];
+      let bucket = [];
+      const flush = () => {
+        const meaningful = bucket.filter(n => !isBlankNode(n));
+        if (meaningful.length > 0) {
+          const pageDiv = document.createElement("div");
+          pageDiv.className = "user-note-page";
+          bucket.forEach(n => pageDiv.appendChild(n));
+          pages.push(pageDiv);
+        }
+        bucket = [];
+      };
+
+      for (const n of children) {
+        const isHr = n.nodeType === 1 && n.tagName === "HR";
+        const isDashEl = n.nodeType === 1 && /^\s*-{3,}\s*$/.test(n.textContent) && !n.querySelector("img, ul, ol");
+        const isDashTxt = n.nodeType === 3 && /^\s*-{3,}\s*$/.test(n.textContent);
+        if (isHr || isDashEl || isDashTxt) {
+          flush();
+          n.remove();
+        } else {
+          bucket.push(n);
+        }
+      }
+      flush();
+      if (pages.length === 0) return [containerEl];
+      pages.forEach(p => containerEl.appendChild(p));
+      return pages;
+    }
+
+    function pushUserNoteEntries(wrapperEl, src, parentNodes) {
+      const pages = splitNoteByDivider(wrapperEl);
+      if (pages.length === 1 && pages[0] === wrapperEl) {
+        allHideables.push(wrapperEl);
+        entries.push({ name: "自定义笔记", src, showNodes: [...parentNodes, wrapperEl] });
+      } else {
+        allHideables.push(wrapperEl);
+        pages.forEach(p => {
+          allHideables.push(p);
+          entries.push({ name: "自定义笔记", src, showNodes: [...parentNodes, wrapperEl, p] });
+        });
+      }
+    }
+
+    const sources = Array.from(root.querySelectorAll(":scope > .dict-source"));
+    for (const src of sources) {
+      if (isBlankNode(src)) {
+        src.remove();
+        continue;
+      }
+
+      const container = src.querySelector(":scope > .yomitan-glossary") || src;
+      const listEl = container.querySelector(":scope > ol") ||
+                     (container.querySelector(":scope > ul > li[data-dictionary]") ? container.querySelector(":scope > ul") : null);
+
+      if (listEl) {
+        listEl.classList.add("hitsuji-dict-list");
+
+        const preBlock = wrapExtraSiblings(container, listEl, true);
+        if (preBlock) {
+          pushUserNoteEntries(preBlock, src, []);
+        }
+
+        // 按顺序分组：
+        // - 每个 <li> 开启新页；
+        // - 非 <li> 兄弟节点（如编辑器产生的平级 <ul>）：
+        //   若前一个是真实词典 <li data-dictionary>，说明该 <ul> 是编辑器退格/回车拆出来的独立条目（如 JMdict），单开新页；
+        //   若前一个是无 data-dictionary 的用户笔记 <li>，则归属到该用户笔记同一页。
+        const groups = [];
+        let currentGroup = null;
+        for (const node of Array.from(listEl.childNodes)) {
+          if (node.nodeType === 1 && (node.tagName === "STYLE" || node.tagName === "SCRIPT")) continue;
+          if (node.nodeType === 3) {
+            if (!node.textContent.trim()) continue;
+            const span = document.createElement("span");
+            span.className = "ol-loose-node";
+            node.parentNode.insertBefore(span, node);
+            span.appendChild(node);
+            if (currentGroup && !(currentGroup.li && currentGroup.li.getAttribute("data-dictionary"))) {
+              currentGroup.nodes.push(span);
+            } else {
+              currentGroup = { li: null, nodes: [span] };
+              groups.push(currentGroup);
+            }
+            continue;
+          }
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === "LI") {
+            currentGroup = { li: node, nodes: [node] };
+            groups.push(currentGroup);
+          } else if (currentGroup && !(currentGroup.li && currentGroup.li.getAttribute("data-dictionary"))) {
+            currentGroup.nodes.push(node);
+          } else {
+            currentGroup = { li: null, nodes: [node], detachedList: node.tagName === "UL" };
+            groups.push(currentGroup);
+          }
+        }
+
+        const structuredDicts = new Set();
+        const seenDictCounts = new Map();
+
+        if (groups.length > 0) {
+          allHideables.push(listEl);
+          for (const grp of groups) {
+            if (grp.nodes.every(isBlankNode)) {
+              grp.nodes.forEach(n => n.classList.add("dict-hidden"));
+              continue;
+            }
+            grp.nodes.forEach(n => allHideables.push(n));
+
+            const li = grp.li;
+            const rawDict = li ? (li.getAttribute("data-dictionary") || "").trim() : "";
+            const isStruct = li ? hasStructuredMarkup(li) : false;
+            const isUserNote = isUserNoteLi(li, rawDict, isStruct, seenDictCounts, structuredDicts, grp.nodes.length > 1);
+
+            if (rawDict && isStruct) structuredDicts.add(rawDict);
+            if (rawDict) seenDictCounts.set(rawDict, (seenDictCounts.get(rawDict) || 0) + 1);
+
+            if (isUserNote && li) {
+              li.removeAttribute("data-dictionary");
+              li.classList.add("user-note-item");
+              if (grp.nodes.length === 1) {
+                pushUserNoteEntries(li, src, [listEl]);
+                continue;
+              }
+            } else if (!isUserNote && li) {
+              if (src.id === "glossaries" && rawDict && seenPrimaryDicts.has(rawDict)) {
+                grp.nodes.forEach(n => n.classList.add("dict-hidden"));
+                continue;
+              }
+              if (src.id === "primary" && rawDict) seenPrimaryDicts.add(rawDict);
+            }
+
+            const label = isUserNote ? (grp.detachedList ? "释义" : "自定义笔记") : rawDict;
+            entries.push({ name: label, src, showNodes: [listEl, ...grp.nodes] });
+          }
+        }
+
+        const postBlock = wrapExtraSiblings(container, listEl, false);
+        if (postBlock) {
+          pushUserNoteEntries(postBlock, src, []);
+        }
+      } else {
+        const pages = splitNoteByDivider(src);
+        if (pages.length === 1 && pages[0] === src) {
+          entries.push({ name: src.dataset.displayName || "释义", src, showNodes: [src] });
+        } else {
+          pages.forEach(p => {
+            allHideables.push(p);
+            entries.push({ name: src.dataset.displayName || "自定义笔记", src, showNodes: [p] });
+          });
+        }
+      }
+    }
+
+    if (entries.length === 0) {
+      const mainDef = document.getElementById("main-def");
+      if (mainDef) mainDef.style.display = "none";
+      return;
+    }
+
+    let currentIndex = 0;
+
+    function render() {
+      const total = entries.length;
+      currentIndex = ((currentIndex % total) + total) % total;
+
+      sources.forEach(s => s.classList.add("dict-hidden"));
+      allHideables.forEach(n => n.classList.add("dict-hidden"));
+
+      const cur = entries[currentIndex];
+      cur.src.classList.remove("dict-hidden");
+      cur.showNodes.forEach(n => n.classList.remove("dict-hidden"));
+
+      toolbar.classList.remove("hidden");
+      counterEl.textContent = total > 1 ? `(${currentIndex + 1}/${total})` : "";
+      nameEl.textContent = cur.name;
+      navEl.classList.toggle("hidden", total <= 1);
+    }
+
+    function step(delta) {
+      if (entries.length <= 1) return;
+      currentIndex += delta;
+      render();
+    }
+
+    prevBtn?.addEventListener("click", (e) => { e.preventDefault(); step(-1); });
+    nextBtn?.addEventListener("click", (e) => { e.preventDefault(); step(1); });
+
+    window.__hitsujiDictStep = step;
+    if (!window.__hitsujiKeyBound) {
+      document.addEventListener("keydown", (e) => {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === "ArrowLeft" && window.__hitsujiDictStep) window.__hitsujiDictStep(-1);
+        else if (e.key === "ArrowRight" && window.__hitsujiDictStep) window.__hitsujiDictStep(1);
+      });
+      window.__hitsujiKeyBound = true;
+    }
+
+    render();
+  }
+
+  function setupImages() {
+    const picBox = document.getElementById("pic-box");
+    if (picBox && /\bnsfw\b/i.test(picBox.className)) {
+      picBox.addEventListener("click", (e) => {
+        if (!picBox.classList.contains("unblurred")) {
+          e.stopPropagation();
+          picBox.classList.add("unblurred");
+        }
+      }, true);
+    }
+
+    const modalBg = document.getElementById("modal-bg");
+    const imgPopup = document.getElementById("img-popup");
+    if (!modalBg || !imgPopup) return;
+
+    document.querySelectorAll(".dh-image img, .def-image img").forEach(img => {
+      img.addEventListener("click", () => {
+        const container = document.createElement("div");
+        container.className = "img-popup-container";
+        const big = document.createElement("img");
+        big.src = img.src;
+        big.className = "img-popup-img";
+        container.appendChild(big);
+        imgPopup.innerHTML = "";
+        imgPopup.appendChild(container);
+        modalBg.classList.add("active");
+      });
+    });
+
+    modalBg.addEventListener("click", () => {
+      modalBg.classList.remove("active");
+      setTimeout(() => { imgPopup.innerHTML = ""; }, 250);
+    });
+  }
+
+  function splitTags() {
+    const c = document.getElementById("tags-container");
+    const hitsuji = document.getElementById("hitsuji");
+    if (!c) return;
+    const raw = (hitsuji?.dataset.tags || "").trim();
+    if (!raw) { c.remove(); return; }
+    c.innerHTML = "";
+    raw.split(/\s+/).forEach(t => {
+      const d = document.createElement("div");
+      d.className = "tags";
+      d.textContent = t;
+      c.appendChild(d);
+    });
+  }
+
+  function applyUserSettings() {
+    const hitsuji = document.getElementById("hitsuji");
+    const opts = [
+      ["--main-picture-position", "right"],
+      ["--sentence-furigana", "hover"],
+      ["--open-misc-info", "off"],
+      ["--jitendex-format", "full"],
+    ];
+    for (const [opt, fb] of opts) {
+      const v = getCssOption(opt, fb);
+      hitsuji.setAttribute("data-" + opt.slice(2), v);
+      if (opt === "--open-misc-info" && v === "on") {
+        const misc = document.getElementById("misc-details");
+        if (misc) misc.open = true;
+      }
+    }
+  }
+
+  // ---------- 日语音调处理 ----------
+  function removeSmallKana(kana) {
+    return kana.replace(/[ァィゥェォャュョヮぁぃぅぇぉゃゅょゎ\u3099\u309A°]/g, "");
+  }
+
+  function groupMoras(kana) {
+    const grouped = [];
+    const smallKana = new Set("ァィゥェォャュョヮぁぃぅぇぉゃゅょゎ\u3099\u309A°");
+    for (let i = 0; i < kana.length; i++) {
+      if (i < kana.length - 1 && smallKana.has(kana[i + 1])) {
+        grouped.push(kana[i] + kana[i + 1]);
+        i++;
+      } else {
+        grouped.push(kana[i]);
+      }
+    }
+    return grouped;
+  }
+
+  function getPitchType(wordKana, pitchPosition) {
+    if (pitchPosition === 0) return "heiban";
+    const exprText = (document.getElementById("vocab-word")?.textContent || "").trim();
+    const pitchCatField = (document.getElementById("raw-pitch-cat")?.textContent || "").trim();
+    const cats = [...pitchCatField.matchAll(/(heiban|atamadaka|nakadaka|odaka|kifuku)/g)].map(m => m[0]);
+    const kifukuTags = ["adj-i", "v1", "v2", "v4", "v5", "vs-", "vz", "vk", "vn", "vr"];
+    const endings = ["い", "う", "く", "ぐ", "す", "つ", "ぶ", "む", "る"];
+    const hasVerbOrAdj = endings.some(e => exprText.endsWith(e));
+    const canBeKifuku = cats.includes("kifuku") || kifukuTags.some(t => pitchCatField.includes(t));
+    if (canBeKifuku || (cats.length === 0 && hasVerbOrAdj)) return "kifuku";
+    if (pitchPosition === 1) return "atamadaka";
+    return removeSmallKana(wordKana).length === pitchPosition ? "odaka" : "nakadaka";
+  }
+
+  function paintTargetWord(pitchType) {
+    if (!pitchType) return;
+    const vocab = document.getElementById("vocab-word");
+    if (vocab) vocab.classList.add(pitchType);
+    document.querySelectorAll(".back-sentence b, .back-sentence .term, .back-sentence strong").forEach(el => {
+      el.classList.add(pitchType);
+    });
+  }
+
+  function extractPureKana(el) {
+    if (!el) return "";
+    const tmp = document.createElement("div");
+    tmp.innerHTML = el.innerHTML;
+    tmp.querySelectorAll("ruby").forEach(ruby => {
+      const rts = Array.from(ruby.querySelectorAll("rt")).map(rt => rt.textContent).join("");
+      ruby.replaceWith(document.createTextNode(rts || ruby.textContent));
+    });
+    return (tmp.textContent || "").replace(/[^\s\[\]]+\[([^\]]+)\]/g, "$1").replace(/\s+/g, "").trim();
+  }
+
+  function handlePitches() {
+    const exprText = (document.getElementById("vocab-word")?.textContent || "").trim();
+    const exprKana = extractPureKana(document.getElementById("raw-reading")) ||
+                     extractPureKana(document.getElementById("raw-furigana"));
+    const pitchEl = document.getElementById("pitch-display");
+    const pitchTagsEl = document.getElementById("pitch-tags");
+    const rawPitchHtml = pitchTagsEl ? pitchTagsEl.innerHTML.trim() : "";
+    const fieldText = (pitchTagsEl?.textContent || "").trim();
+
+    if (pitchEl) {
+      pitchEl.textContent = (exprKana && exprKana !== exprText) ? exprKana : "";
+    }
+
+    // 1) 兼容 Yomitan {pitch-accents} 直接写入的带画线 span HTML
+    if (rawPitchHtml && rawPitchHtml.includes("border-color") && !/^\s*[\[\d]/.test(fieldText)) {
+      if (pitchEl) pitchEl.innerHTML = rawPitchHtml;
+      if (pitchTagsEl) pitchTagsEl.innerHTML = "";
+      const firstBlock = pitchEl?.querySelector("li") || pitchEl;
+      const moraSpans = firstBlock ? Array.from(firstBlock.querySelectorAll('span[style*="inline-block"]')) : [];
+      if (moraSpans.length > 0) {
+        const dropIdx = moraSpans.findIndex(sp => sp.innerHTML.includes("border-right-style"));
+        const pType = getPitchType(exprKana || fieldText, dropIdx === -1 ? 0 : dropIdx + 1);
+        paintTargetWord(pType);
+        if (pitchEl) pitchEl.classList.add(pType);
+      }
+      return;
+    }
+
+    const toHiragana = (ch) => {
+      const cp = ch?.codePointAt(0);
+      return (cp >= 0x30A1 && cp <= 0x30F6) ? String.fromCodePoint(cp - 0x60) : ch;
+    };
+
+    const parsePitch = (p) => {
+      const num = Number(p);
+      if (!isNaN(num)) return num;
+      const pitchKana = p.replace(/([カキクケコかきくけこ])[\u309A°]/g, (_, c) => String.fromCodePoint(c.codePointAt(0) + 1))
+                         .replace(/[・\\＼ꜜ]/g, "");
+      if (pitchKana.length !== exprKana.length) return null;
+      const ok = Array.from(pitchKana).every((k, i) => {
+        const h = toHiragana(k);
+        const eh = toHiragana(exprKana[i]);
+        return h === eh || (h === "ー" && "あいうえお".includes(eh));
+      });
+      if (!ok) return null;
+      const arr = p.split("・").map(w => {
+        const morae = removeSmallKana(w);
+        const pos = morae.search(/[\\＼ꜜ]/);
+        return { position: pos === -1 ? 0 : pos, moraCount: morae.replace(/[\\＼ꜜ]/g, "").length };
+      });
+      return arr.length === 1 ? arr[0].position : arr;
+    };
+
+    const pitchNumbers = fieldText.matchAll(/(?<!\d\+)\d+(?!\+\d)/g) || [];
+    const pitchStrings = fieldText.matchAll(/[あ-ヺ°ー\\＼ꜜ]+(・[あ-ヺ°ー\\＼ꜜ]+)*/g) || [];
+    let pitches = [...pitchNumbers, ...pitchStrings]
+      .sort((a, b) => a.index - b.index)
+      .map(m => m ? parsePitch(m[0]) : null);
+
+    const nhkDict = document.querySelector('#glossaries li[data-dictionary="NHK日本語発音アクセント新辞典"]');
+    if (nhkDict) {
+      const nhkText = nhkDict.innerHTML.split("<br><br>")[0];
+      (nhkText?.match(/(?<=・\d+］)[あ-ヺ°ー＼]+(・[あ-ヺ°ー＼]+)+/g) || [])
+        .forEach(p => pitches.push(parsePitch(p)));
+    }
+
+    pitches = pitches.filter(p => p !== null);
+
+    if (pitches.length === 0) {
+      if (pitchEl && (!exprKana || exprKana === exprText)) pitchEl.textContent = "";
+      if (pitchTagsEl && fieldText === "No pitch accent data") pitchTagsEl.innerHTML = "";
+      return;
+    }
+
+    if (!Array.isArray(pitches[0])) {
+      paintTargetWord(getPitchType(exprKana, pitches[0]));
+    }
+
+    const morae = groupMoras(exprKana);
+    const createPitchSpan = (cls, ch) => {
+      const s = document.createElement("span");
+      const c = document.createElement("span");
+      const l = document.createElement("span");
+      s.classList.add(cls);
+      c.classList.add("pitch-char");
+      c.textContent = ch;
+      l.classList.add("pitch-line");
+      s.appendChild(c);
+      s.appendChild(l);
+      return s;
+    };
+
+    pitchEl.innerHTML = "";
+    pitchTagsEl.innerHTML = "";
+    const pList = document.createElement("ul");
+    const tList = document.createElement("ul");
+
+    for (let pat of new Set(pitches)) {
+      const tItem = document.createElement("li");
+      const pItem = document.createElement("li");
+      pItem.classList.add("pitch-item");
+
+      if (Array.isArray(pat)) {
+        const tag = pat.map(x => x.position).join(",");
+        if ([...tList.children].some(li => li.textContent === tag)) continue;
+        tItem.textContent = tag;
+      } else {
+        pItem.classList.add(getPitchType(exprKana, pat));
+        tItem.textContent = pat;
+        pat = [{ position: pat, moraCount: morae.length }];
+      }
+
+      let offset = 0;
+      for (const { position, moraCount } of pat) {
+        for (let i = 0; i < moraCount; i++) {
+          let cls = "";
+          if (position <= 0) cls = i === 0 ? "pitch-low" : "pitch-high";
+          else if (position === 1) cls = i === 0 ? "pitch-to-drop" : "pitch-low";
+          else cls = i === position - 1 ? "pitch-to-drop" : (i === 0 || i >= position ? "pitch-low" : "pitch-high");
+          if (offset + i < morae.length) pItem.appendChild(createPitchSpan(cls, morae[offset + i]));
+        }
+        offset += moraCount;
+      }
+      tList.appendChild(tItem);
+      pList.appendChild(pItem);
+    }
+    pitchEl.appendChild(pList);
+    pitchTagsEl.appendChild(tList);
+  }
+
+  function tidyTopMeta() {
+    const pitchEl = document.getElementById("pitch-display");
+    const pitchTagsEl = document.getElementById("pitch-tags");
+    const audioEl = document.getElementById("audio-buttons");
+    const divider = document.getElementById("meta-divider");
+    const topMeta = document.getElementById("top-meta");
+
+    const hasPitch = Boolean(pitchEl?.textContent.trim() || pitchTagsEl?.textContent.trim());
+    const hasAudio = Boolean(audioEl && (audioEl.querySelector(".replay-button, .replaybutton, .soundLink, audio") || audioEl.textContent.trim()));
+
+    if (divider) divider.style.display = (hasPitch && hasAudio) ? "inline-block" : "none";
+    if (!hasPitch && !hasAudio && topMeta) topMeta.classList.add("is-empty");
+  }
+
+  applyUserSettings();
+  setupSentenceBlur();
+  handlePitches();
+  tidyTopMeta();
+  setupDictPagination();
+  setupImages();
+  splitTags();
+})();
+</script>

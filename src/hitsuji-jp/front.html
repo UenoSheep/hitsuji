@@ -1,0 +1,84 @@
+<div id="hitsuji" lang="ja" data-tags="{{Tags}}">
+  <main>
+    <div class="def-header">
+      <div class="dh-vocab">
+        {{^IsSentenceCard}}{{^IsAudioCard}}
+          <div class="front-vocab">{{Expression}}</div>
+        {{/IsAudioCard}}{{/IsSentenceCard}}
+
+        {{#IsSentenceCard}}
+          <div class="front-sentence">
+            {{#Sentence}}{{kanji:Sentence}}{{/Sentence}}
+            {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{^SentenceFurigana}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/SentenceFurigana}}{{/Sentence}}
+          </div>
+        {{/IsSentenceCard}}
+
+        {{#IsAudioCard}}
+          <div id="audio-card-front">
+            <div class="audio-buttons">
+              {{#SentenceAudio}}{{SentenceAudio}}{{/SentenceAudio}}
+              {{^SentenceAudio}}{{ExpressionAudio}}{{/SentenceAudio}}
+            </div>
+            <div class="sentence-wrap blur-active" id="front-sentence-wrap" title="悬停预览 / 点击切换遮罩">
+              <div class="sentence-content front-sentence">
+                {{#Sentence}}{{kanji:Sentence}}{{/Sentence}}
+                {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{^SentenceFurigana}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/SentenceFurigana}}{{/Sentence}}
+              </div>
+            </div>
+          </div>
+        {{/IsAudioCard}}
+
+        {{^IsSentenceCard}}{{^IsAudioCard}}
+          <div class="sentence-wrap blur-active" id="front-sentence-wrap" title="悬停预览 / 点击切换遮罩">
+            <div class="sentence-content front-sentence">
+              {{#Sentence}}{{kanji:Sentence}}{{/Sentence}}
+              {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{^SentenceFurigana}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/SentenceFurigana}}{{/Sentence}}
+            </div>
+          </div>
+        {{/IsAudioCard}}{{/IsSentenceCard}}
+
+        {{#Hint}}
+          <div id="hint">{{Hint}}</div>
+        {{/Hint}}
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+  window.__hitsujiDictStep = null;
+  function getCssOption(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+    if (!val) return fallback;
+    return val.trim().replace(/^['"]|['"]$/g, "").trim().toLowerCase() || fallback;
+  }
+
+  const hitsuji = document.getElementById("hitsuji");
+  const tags = (hitsuji?.dataset.tags || "").toLowerCase().split(/\s+/);
+  const blurMode = getCssOption("--sentence-blur", "on");
+  const isNSFW = tags.includes("nsfw");
+
+  const wrap = document.getElementById("front-sentence-wrap");
+  if (wrap) {
+    if (!wrap.textContent.trim()) {
+      wrap.classList.add("is-empty");
+      wrap.classList.remove("blur-active");
+    } else if (blurMode === "on" || (blurMode === "nsfw" && isNSFW)) {
+      wrap.classList.add("blur-active");
+      requestAnimationFrame(() => wrap.classList.add("blur-animated"));
+      wrap.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        wrap.classList.toggle("unblurred");
+      });
+    } else {
+      wrap.classList.remove("blur-active");
+    }
+  }
+
+  const audioFront = document.getElementById("audio-card-front");
+  if (audioFront) {
+    audioFront.querySelectorAll("b, .term").forEach(el => { el.textContent = "[...]"; });
+  }
+})();
+</script>
