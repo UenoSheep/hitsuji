@@ -1,0 +1,36 @@
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Anki temporary / personal files (avoid leaking personal deck data)
+*.anki2
+*.anki2-wal
+*.anki2-shm
+*.colpkg
+collection.media/
+
+# Build / package artifacts (upload final .apkg via GitHub Releases instead)
+dist/
+*.zip
+*.7z
+*.rar
+*.apkg
+
+# Logs & temp
+*.log
+*.tmp
+temp/
+tmp/
