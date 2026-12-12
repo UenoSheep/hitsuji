@@ -1,5 +1,7 @@
 # Hitsuji-JP & Hitsuji-EN 模板微调与字段说明书
 
+> **简体中文** | [English](customization.en.md)
+
 适用模板：**`Hitsuji-JP`（日语）** / **`Hitsuji-EN`（英语）**  
 涵盖字体设置、例句模糊遮罩、字号配色、旧模板迁移及全字段含义速查。
 
