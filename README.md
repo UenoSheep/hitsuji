@@ -14,8 +14,12 @@
 </p>
 
 <p>
-  <a href="https://github.com/UenoSheep/hitsuji/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD%20LATEST-Releases-2ea44f?style=for-the-badge" alt="Download Latest" />
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="Download Hitsuji-JP-EN" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--Sentence.apkg-0969da?style=for-the-badge" alt="Download Hitsuji-JP-Sentence" />
   </a>
 </p>
 
@@ -25,11 +29,11 @@
 
 **Hitsuji** (Japanese for *sheep*) is a customized [Anki](https://apps.ankiweb.net/) note type suite modified from [donkuri/lapis](https://github.com/donkuri/lapis), providing three standalone note types:
 
-| Note Type | Package | Best For | Guide |
+| Note Type | Package (Direct Download) | Best For | Guide |
 | :--- | :--- | :--- | :--- |
-| **`Hitsuji-JP`** | `Hitsuji-JP-EN.apkg` | Japanese vocabulary mining (25 fields, Yomitan-ready) | [Customization & Fields](docs/customization.en.md) |
-| **`Hitsuji-EN`** | `Hitsuji-JP-EN.apkg` | English vocabulary mining (15 fields, auto IPA extraction) | [Customization & Fields](docs/customization.en.md) |
-| **`Hitsuji-JP-Sentence`** | `Hitsuji-JP-Sentence.apkg` | Japanese sentences, collocations & spoken expressions (10 fields, AI-note friendly) | [Sentence Guide & AI Prompt](docs/sentence-guide.en.md) |
+| **`Hitsuji-JP`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg) | Japanese vocabulary mining (25 fields, Yomitan-ready) | [Customization & Fields](docs/customization.en.md) |
+| **`Hitsuji-EN`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg) | English vocabulary mining (15 fields, auto IPA extraction) | [Customization & Fields](docs/customization.en.md) |
+| **`Hitsuji-JP-Sentence`** | [`Hitsuji-JP-Sentence.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg) | Japanese sentences, collocations & spoken expressions (10 fields, AI-note friendly) | [Sentence Guide & AI Prompt](docs/sentence-guide.en.md) |
 
 > **Notice**: This is a third-party derivative of [donkuri/lapis](https://github.com/donkuri/lapis). If you encounter any issues or have suggestions, please open an [Issue](https://github.com/UenoSheep/hitsuji/issues) in this repository rather than reporting them to the original Lapis repository.
 
@@ -37,10 +41,19 @@
 
 ## Preview
 
+### Vocabulary Suite (`Hitsuji-JP` & `Hitsuji-EN`)
+
 | Hitsuji-JP (Japanese) | Hitsuji-EN (English) |
 | :---: | :---: |
 | **Front**<br><img src="assets/jp-front.png" alt="Hitsuji-JP Front" /> | **Front**<br><img src="assets/en-front.png" alt="Hitsuji-EN Front" /> |
 | **Back**<br><img src="assets/jp-back.jpg" alt="Hitsuji-JP Back" /> | **Back**<br><img src="assets/en-back.jpg" alt="Hitsuji-EN Back" /> |
+
+### Sentence & Expression Template (`Hitsuji-JP-Sentence`)
+
+| Hitsuji-JP-Sentence |
+| :---: |
+| **Front**<br><img src="assets/sentence-front.png" alt="Hitsuji-JP-Sentence Front" /> |
+| **Back**<br><img src="assets/sentence-back.png" alt="Hitsuji-JP-Sentence Back" /> |
 
 ---
 

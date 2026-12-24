@@ -14,8 +14,12 @@
 </p>
 
 <p>
-  <a href="https://github.com/UenoSheep/hitsuji/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD%20LATEST-Releases-2ea44f?style=for-the-badge" alt="Download Latest" />
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="下载 Hitsuji-JP-EN" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--Sentence.apkg-0969da?style=for-the-badge" alt="下载 Hitsuji-JP-Sentence" />
   </a>
 </p>
 
@@ -25,11 +29,11 @@
 
 一个基于 [donkuri/lapis](https://github.com/donkuri/lapis) 深度定制的 [Anki](https://apps.ankiweb.net/) 日语 / 英语学习卡片模板套件，包含 **3 套独立笔记类型**：
 
-| 笔记类型 | 安装包 | 适用场景 | 文档 |
+| 笔记类型 | 安装包（点击直下） | 适用场景 | 文档 |
 | :--- | :--- | :--- | :--- |
-| **`Hitsuji-JP`** | `Hitsuji-JP-EN.apkg` | 日语单词挖卡（25 字段，适配 Yomitan） | [微调与字段说明书](docs/customization.md) |
-| **`Hitsuji-EN`** | `Hitsuji-JP-EN.apkg` | 英语单词挖卡（15 字段，自动提取 IPA 音标） | [微调与字段说明书](docs/customization.md) |
-| **`Hitsuji-JP-Sentence`** | `Hitsuji-JP-Sentence.apkg` | 日语句子 / 固定搭配 / 口语表达（10 字段，适配 AI 制卡） | [句子模板指南 & AI Prompt](docs/sentence-guide.md) |
+| **`Hitsuji-JP`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg) | 日语单词挖卡（25 字段，适配 Yomitan） | [微调与字段说明书](docs/customization.md) |
+| **`Hitsuji-EN`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg) | 英语单词挖卡（15 字段，自动提取 IPA 音标） | [微调与字段说明书](docs/customization.md) |
+| **`Hitsuji-JP-Sentence`** | [`Hitsuji-JP-Sentence.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg) | 日语句子 / 固定搭配 / 口语表达（10 字段，适配 AI 制卡） | [句子模板指南 & AI Prompt](docs/sentence-guide.md) |
 
 > **声明**：本项目是基于 [donkuri/lapis](https://github.com/donkuri/lapis) 的第三方衍生模板。使用中遇到任何问题或有改进建议，请直接在本仓库提交 [Issue](https://github.com/UenoSheep/hitsuji/issues)，请勿向原版 Lapis 仓库反馈。
 
@@ -37,10 +41,19 @@
 
 ## 预览
 
+### 单词挖卡套件（`Hitsuji-JP` & `Hitsuji-EN`）
+
 | Hitsuji-JP（日语版） | Hitsuji-EN（英语版） |
 | :---: | :---: |
 | **正面**<br><img src="assets/jp-front.png" alt="Hitsuji-JP Front" /> | **正面**<br><img src="assets/en-front.png" alt="Hitsuji-EN Front" /> |
 | **背面**<br><img src="assets/jp-back.jpg" alt="Hitsuji-JP Back" /> | **背面**<br><img src="assets/en-back.jpg" alt="Hitsuji-EN Back" /> |
+
+### 日语句子 / 口语表达模板（`Hitsuji-JP-Sentence`）
+
+| Hitsuji-JP-Sentence（日语句子 / 口语版） |
+| :---: |
+| **正面**<br><img src="assets/sentence-front.png" alt="Hitsuji-JP-Sentence Front" /> |
+| **背面**<br><img src="assets/sentence-back.png" alt="Hitsuji-JP-Sentence Back" /> |
 
 ---
 
