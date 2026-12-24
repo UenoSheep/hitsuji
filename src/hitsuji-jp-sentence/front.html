@@ -1,0 +1,181 @@
+<div id="hitsuji-sentence" lang="ja" data-tags="{{Tags}}" data-raw-mode="{{Mode}}" class="{{#Mode}}mode-jp{{/Mode}}{{^Mode}}mode-cn{{/Mode}}">
+  <main>
+    <div class="def-header">
+      <div class="dh-vocab">
+        <!-- 默认模式（中 → 日：练“说得出”） -->
+        <div class="front-view front-cn" id="front-cn">
+          {{#Context}}
+          <div class="context-badges" data-raw-context="{{Context}}">{{Context}}</div>
+          {{/Context}}
+
+          <div class="front-main front-meaning">{{Meaning}}</div>
+
+          {{#Hint}}
+          <div class="hint-wrap" id="hint-wrap-cn">
+            <button type="button" class="hint-toggle" id="hint-toggle-cn" aria-expanded="false">💡 查看提示</button>
+            <div class="hint-content" id="hint-content-cn">{{Hint}}</div>
+          </div>
+          {{/Hint}}
+        </div>
+
+        <!-- jp 模式（日 → 中：练“看懂”） -->
+        <div class="front-view front-jp" id="front-jp">
+          <div class="front-main front-expr sentence-highlight">
+            {{#Expression}}{{furigana:Expression}}{{/Expression}}
+            {{^Expression}}{{Meaning}}{{/Expression}}
+          </div>
+
+          {{#Example}}
+          <div class="sentence-wrap blur-active" id="front-example-wrap" title="悬停预览 / 点击切换遮罩">
+            <div class="sentence-content front-example sentence-highlight">{{furigana:Example}}</div>
+          </div>
+          {{/Example}}
+
+          {{#Hint}}
+          <div class="hint-wrap" id="hint-wrap-jp">
+            <button type="button" class="hint-toggle" id="hint-toggle-jp" aria-expanded="false">💡 查看提示</button>
+            <div class="hint-content" id="hint-content-jp">{{Hint}}</div>
+          </div>
+          {{/Hint}}
+        </div>
+      </div>
+
+      {{#Picture}}
+      <div class="dh-image">
+        <div class="image tappable {{Tags}}" id="front-pic-box">{{Picture}}</div>
+      </div>
+      {{/Picture}}
+    </div>
+
+    <!-- 正面图片灯箱 -->
+    <div class="modal-bg tappable" id="front-modal-bg">
+      <div class="img-popup" id="front-img-popup"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+  window.__hitsujiSentenceStep = null;
+
+  function getCssOption(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+    if (!val) return fallback;
+    return val.trim().replace(/^['"]|['"]$/g, "").trim().toLowerCase() || fallback;
+  }
+
+  const root = document.getElementById("hitsuji-sentence");
+  if (!root) return;
+
+  // 1. 解析模式（Mode 留空遵循 --default-mode，默认 cn；填 jp/ja/1/read 切换为日→中；填 cn/zh/0/speak 强制中→日）
+  const defaultMode = getCssOption("--default-mode", "cn") === "jp" ? "jp" : "cn";
+  const rawMode = (root.dataset.rawMode || "").trim().toLowerCase();
+  let mode = defaultMode;
+  if (rawMode) {
+    if (/^(cn|zh|0|speak|false|off)$/.test(rawMode)) mode = "cn";
+    else mode = "jp";
+  }
+  root.classList.remove("mode-cn", "mode-jp");
+  root.classList.add("mode-" + mode);
+  root.dataset.mode = mode;
+
+  // 2. 应用用户 CSS 开关
+  const picPos = getCssOption("--main-picture-position", "right");
+  const frontFuri = getCssOption("--front-furigana", "off");
+  const hintCollapsed = getCssOption("--hint-collapsed", "on");
+  root.setAttribute("data-main-picture-position", picPos);
+  root.setAttribute("data-front-furigana", frontFuri);
+  root.setAttribute("data-hint-collapsed", hintCollapsed);
+
+  // 3. 语境徽章拆分渲染（支持 、 / , ， | 分隔多个标签）
+  root.querySelectorAll(".context-badges").forEach(el => {
+    const raw = (el.textContent || "").trim();
+    if (!raw) { el.remove(); return; }
+    const parts = raw.split(/[、,，|\/]+/).map(s => s.trim()).filter(Boolean);
+    el.innerHTML = "";
+    parts.forEach(p => {
+      const span = document.createElement("span");
+      span.className = "context-pill";
+      span.textContent = p;
+      el.appendChild(span);
+    });
+  });
+
+  // 4. 提示折叠交互
+  root.querySelectorAll(".hint-wrap").forEach(wrap => {
+    const btn = wrap.querySelector(".hint-toggle");
+    const content = wrap.querySelector(".hint-content");
+    if (!btn || !content) return;
+    if (!content.textContent.trim() && !content.querySelector("img")) {
+      wrap.remove();
+      return;
+    }
+    if (hintCollapsed === "off") {
+      wrap.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+      btn.textContent = "💡 隐藏提示";
+    }
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const open = wrap.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "💡 隐藏提示" : "💡 查看提示";
+    });
+  });
+
+  // 5. jp 模式补充例句模糊遮罩
+  const tags = (root.dataset.tags || "").toLowerCase().split(/\s+/);
+  const blurMode = getCssOption("--example-blur", "on");
+  const isNSFW = tags.includes("nsfw");
+  const exWrap = document.getElementById("front-example-wrap");
+  if (exWrap) {
+    if (!exWrap.textContent.trim()) {
+      exWrap.classList.add("is-empty");
+      exWrap.classList.remove("blur-active");
+    } else if (blurMode === "on" || (blurMode === "nsfw" && isNSFW)) {
+      exWrap.classList.add("blur-active");
+      requestAnimationFrame(() => exWrap.classList.add("blur-animated"));
+      exWrap.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        exWrap.classList.toggle("unblurred");
+      });
+    } else {
+      exWrap.classList.remove("blur-active");
+    }
+  }
+
+  // 6. 正面配图 NSFW 模糊与灯箱放大
+  const picBox = document.getElementById("front-pic-box");
+  if (picBox && /\bnsfw\b/i.test(picBox.className)) {
+    picBox.addEventListener("click", (e) => {
+      if (!picBox.classList.contains("unblurred")) {
+        e.stopPropagation();
+        picBox.classList.add("unblurred");
+      }
+    }, true);
+  }
+
+  const modalBg = document.getElementById("front-modal-bg");
+  const imgPopup = document.getElementById("front-img-popup");
+  if (modalBg && imgPopup) {
+    root.querySelectorAll(".dh-image img").forEach(img => {
+      img.addEventListener("click", () => {
+        const container = document.createElement("div");
+        container.className = "img-popup-container";
+        const big = document.createElement("img");
+        big.src = img.src;
+        big.className = "img-popup-img";
+        container.appendChild(big);
+        imgPopup.innerHTML = "";
+        imgPopup.appendChild(container);
+        modalBg.classList.add("active");
+      });
+    });
+    modalBg.addEventListener("click", () => {
+      modalBg.classList.remove("active");
+      setTimeout(() => { imgPopup.innerHTML = ""; }, 250);
+    });
+  }
+})();
+</script>

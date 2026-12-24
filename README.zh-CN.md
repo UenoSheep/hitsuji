@@ -2,7 +2,7 @@
 
 # Hitsuji
 
-**Anki 日英双语学习卡片模板（`Hitsuji-JP` & `Hitsuji-EN`）**
+**Anki 日英双语学习卡片模板套件（`Hitsuji-JP` · `Hitsuji-EN` · `Hitsuji-JP-Sentence`）**
 
 ![Anki](https://img.shields.io/badge/Anki-23.10%2B-2ea44f?style=flat)
 [![License](https://img.shields.io/badge/license-GPLv3-blue?style=flat)](LICENSE)
@@ -15,7 +15,7 @@
 
 <p>
   <a href="https://github.com/UenoSheep/hitsuji/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD%20LATEST-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="Download Latest" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD%20LATEST-Releases-2ea44f?style=for-the-badge" alt="Download Latest" />
   </a>
 </p>
 
@@ -23,7 +23,13 @@
 
 ---
 
-一个基于 [donkuri/lapis](https://github.com/donkuri/lapis) 深度定制的 [Anki](https://apps.ankiweb.net/) 日语 / 英语学习卡片模板，包含 **`Hitsuji-JP`（日语版）** 与 **`Hitsuji-EN`（英语版）** 两套独立笔记类型。
+一个基于 [donkuri/lapis](https://github.com/donkuri/lapis) 深度定制的 [Anki](https://apps.ankiweb.net/) 日语 / 英语学习卡片模板套件，包含 **3 套独立笔记类型**：
+
+| 笔记类型 | 安装包 | 适用场景 | 文档 |
+| :--- | :--- | :--- | :--- |
+| **`Hitsuji-JP`** | `Hitsuji-JP-EN.apkg` | 日语单词挖卡（25 字段，适配 Yomitan） | [微调与字段说明书](docs/customization.md) |
+| **`Hitsuji-EN`** | `Hitsuji-JP-EN.apkg` | 英语单词挖卡（15 字段，自动提取 IPA 音标） | [微调与字段说明书](docs/customization.md) |
+| **`Hitsuji-JP-Sentence`** | `Hitsuji-JP-Sentence.apkg` | 日语句子 / 固定搭配 / 口语表达（10 字段，适配 AI 制卡） | [句子模板指南 & AI Prompt](docs/sentence-guide.md) |
 
 > **声明**：本项目是基于 [donkuri/lapis](https://github.com/donkuri/lapis) 的第三方衍生模板。使用中遇到任何问题或有改进建议，请直接在本仓库提交 [Issue](https://github.com/UenoSheep/hitsuji/issues)，请勿向原版 Lapis 仓库反馈。
 
@@ -40,24 +46,33 @@
 
 ## 核心特性 & 相对原版 Lapis 的主要改动
 
-- **日英双套独立模板**：提供 `Hitsuji-JP`（日语，25 字段）与 `Hitsuji-EN`（英语，15 字段），与原版 `Lapis` 命名及内部 ID/变量完全隔离，可共存不冲突。
+### 单词挖卡套件（`Hitsuji-JP` & `Hitsuji-EN`）
+- **日英双套独立模板**：与原版 `Lapis` 命名、内部 ID、CSS 选择器（`#hitsuji`）及全局变量完全隔离，可共存不冲突。
 - **例句模糊遮罩 & NSFW 防社死**：支持 `"on"`（默认全部模糊）/ `"nsfw"`（仅带 `NSFW` 标签模糊）/ `"off"` 三种模式；电脑端悬停看清、单击锁定，手机端轻点切换；打 `NSFW` 标签时配图同步重度模糊。
 - **自定义笔记自动分页**：在 `Glossary` 末尾追加个人笔记时自动拆分为独立页「自定义笔记」，支持 `< >` 按钮与键盘 `←` / `→` 方向键翻页，单独一行输入 `---`（或 `<hr>`）即可快速分多页。
 - **英语 IPA 自动提取（`Hitsuji-EN`）**：`IPA` 字段可留空，模板会自动从 OALD 10 / LDOCE5++ 等词典释义中提取国际音标并显示在词头上方。
 - **日语读音、声调与假名优化（`Hitsuji-JP`）**：自动从 `ExpressionFurigana`（支持 `<ruby>` 或 `音声[おんせい]` 格式）提取纯假名；支持 5 色声调绘制及例句假名悬停/常驻/关闭切换。
 - **旧卡无损迁移兼容**：内置 `ClozePrefix` / `ClozeBody` / `ClozeSuffix` 三段式例句兜底拼接，方便从 `日本語::Yomichan-単語` 等旧模板迁移。
-- **电脑端 & 手机端独立微调**：字体、字号、最大宽度、高亮配色、配图位置等所有常用开关集中在「样式（Styling）」顶部 `:root { ... }` 区域，修改即生效。
+
+### 日语句子 / 口语表达模板（`Hitsuji-JP-Sentence`）
+- **10 字段极简录入**：`Meaning` / `Context` / `Hint` / `Expression` / `Note` / `Example` / `Audio` / `Picture` / `Mode` / `Source`，轻松手录或配合 AI 批量制卡。
+- **单卡双模式**：默认中→日（正面中文练说得出）；在 `Mode` 填 `jp` 或 `1` 即可切换为日→中（正面日语练看懂）。
+- **懒人直贴紧凑布局**：`Expression` 留空并把整段 AI 回答贴进 `Note`，背面自动切换为紧凑标题布局。
+- **AI 粘贴样式净化 & 自动分页**：自动清理从 ChatGPT / Gemini 复制带来的背景色与灰白文字色，自动转换 `Note` 区 `漢字[かな]` 振假名，并支持按 AI 编号小标题（`### 1. ...`）或 `---` 自动分页。
+- **提示折叠与配图灯箱**：正面 `Hint` 默认折叠为点击按钮防剧透；`Picture` 正反面均展示，支持点击放大灯箱与 `NSFW` 模糊。
 
 ---
 
 ## 安装与使用
 
 ### 1. 下载并导入模板
-1. 前往本仓库的 [Releases](https://github.com/UenoSheep/hitsuji/releases) 页面，下载最新版的 `Hitsuji-JP-EN.apkg`。
-2. 在电脑版 Anki（建议 **23.10+** 版本）中双击或点击 `文件 -> 导入` 该文件。
-3. 导入后会生成一个演示牌组 `Hitsuji 模板演示`，并自动添加 `Hitsuji-JP` 与 `Hitsuji-EN` 两个笔记类型（演示卡片可直接删除，笔记类型会保留）。
+1. 前往本仓库的 [Releases](https://github.com/UenoSheep/hitsuji/releases) 页面，按需下载安装包：
+   - **`Hitsuji-JP-EN.apkg`** — 安装 `Hitsuji-JP` 与 `Hitsuji-EN`
+   - **`Hitsuji-JP-Sentence.apkg`** — 安装 `Hitsuji-JP-Sentence`（含 3 张典型演示卡）
+2. 在电脑版 Anki（建议 **23.10+** 版本）中双击或点击 `文件 -> 导入` 即可。
+3. 导入后的演示牌组可直接删除，笔记类型会自动保留。
 
-### 2. Yomitan 字段映射速查
+### 2. Yomitan 字段映射速查（`Hitsuji-JP` & `Hitsuji-EN`）
 
 #### 日语挖卡（`Hitsuji-JP`）
 
@@ -81,13 +96,14 @@
 | `Sentence` | `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}` | 完整例句，加粗词自动高亮 |
 | `Glossary` | `{glossary}` | 词典释义与自定义笔记 |
 
-> 完整的 25 个字段说明、旧模板迁移对照、字体/模糊遮罩/字号/高亮配色微调指南，请查看 [**微调与字段说明书**](docs/customization.md)。
+> - `Hitsuji-JP` / `Hitsuji-EN` 完整 25 字段说明、旧卡迁移与 CSS 参数微调：[**微调与字段说明书**](docs/customization.md)
+> - `Hitsuji-JP-Sentence` 10 字段用法、CSS 开关与专属 AI 制卡 Prompt：[**句子模板指南 & AI Prompt**](docs/sentence-guide.md)
 
 ---
 
 ## 更新模板
 
-导入新版本 `Hitsuji-JP-EN.apkg` 时，在 Anki 导入界面勾选 **「更新笔记类型」** 即可原地升级且不产生重复模板。  
+导入新版本 `.apkg` 时，在 Anki 导入界面勾选 **「更新笔记类型」** 即可原地升级且不产生重复模板。  
 > **提示**：更新前请先备份你在 `样式 (Styling)` 顶部 `:root` 中自定义过的参数（如字体、字号、配色等），更新会将其恢复为默认值。
 
 ---
@@ -96,20 +112,26 @@
 
 ```text
 hitsuji/
-├── README.md                  # 英文说明（默认首页）
-├── README.zh-CN.md            # 简体中文说明
-├── LICENSE                    # GNU GPL-3.0 开源协议
-├── .gitignore                 # Git 忽略规则
-├── assets/                    # 预览截图目录
+├── README.md                    # 英文说明（默认首页）
+├── README.zh-CN.md              # 简体中文说明
+├── LICENSE                      # GNU GPL-3.0 开源协议
+├── .gitignore                   # Git 忽略规则
+├── assets/                      # 预览截图目录
 ├── docs/
-│   ├── customization.en.md    # 英文微调指南与全字段速查表
-│   └── customization.md       # 中文微调指南与全字段速查表
+│   ├── customization.en.md      # 英文微调指南与全字段速查表（单词模板）
+│   ├── customization.md         # 中文微调指南与全字段速查表（单词模板）
+│   ├── sentence-guide.en.md     # 英文使用指南与 AI Prompt（句子模板）
+│   └── sentence-guide.md        # 中文使用指南与 AI Prompt（句子模板）
 └── src/
-    ├── hitsuji-jp/            # 日语版 Hitsuji-JP 模板源码
-    │   ├── front.html         # 正面模板 (Front Template)
-    │   ├── back.html          # 背面模板 (Back Template)
-    │   └── styling.css        # 样式表 (Styling)
-    └── hitsuji-en/            # 英语版 Hitsuji-EN 模板源码
+    ├── hitsuji-jp/              # 日语版 Hitsuji-JP 模板源码
+    │   ├── front.html
+    │   ├── back.html
+    │   └── styling.css
+    ├── hitsuji-en/              # 英语版 Hitsuji-EN 模板源码
+    │   ├── front.html
+    │   ├── back.html
+    │   └── styling.css
+    └── hitsuji-jp-sentence/     # 日语句子版 Hitsuji-JP-Sentence 模板源码
         ├── front.html
         ├── back.html
         └── styling.css

@@ -1,0 +1,817 @@
+<div id="hitsuji-sentence" lang="ja" data-tags="{{Tags}}" data-raw-mode="{{Mode}}" class="{{#Mode}}mode-jp{{/Mode}}{{^Mode}}mode-cn{{/Mode}}{{^Expression}} is-no-expr{{/Expression}}">
+  <main>
+    <!-- 顶部主卡盒 -->
+    <div class="def-header">
+      <div class="dh-vocab">
+        <!-- 顶部元信息行：语境徽章 + 音频按钮（+ 中→日模式下的中文原题） -->
+        <div class="top-meta" id="top-meta">
+          {{#Context}}
+          <span class="context-badges" data-raw-context="{{Context}}">{{Context}}</span>
+          {{/Context}}
+          <span class="meta-divider" id="meta-divider"></span>
+          <span class="audio-buttons" id="audio-buttons">{{Audio}}</span>
+        </div>
+
+        <!-- 默认模式（中→日）下，顶部紧凑展示中文原题；若无 Expression 则作为主标题突出显示 -->
+        {{#Meaning}}
+        <div class="back-meaning-top" id="back-meaning-top">{{Meaning}}</div>
+        {{/Meaning}}
+
+        <!-- 主打日语表达 / 整句（留空时自动隐藏，进入懒人直贴紧凑布局） -->
+        {{#Expression}}
+        <div class="back-expr sentence-highlight" id="back-expr">{{furigana:Expression}}</div>
+        {{/Expression}}
+
+        <!-- jp 模式（日→中）下，中文释义清晰置于主打日语下方 -->
+        {{#Meaning}}
+        <div class="back-meaning-jp" id="back-meaning-jp">{{Meaning}}</div>
+        {{/Meaning}}
+
+        <!-- 补充例句（选填） -->
+        {{#Example}}
+        <div class="sentence-wrap" id="back-example-wrap" title="悬停预览 / 点击切换遮罩">
+          <div class="sentence-content back-example sentence-highlight">{{furigana:Example}}</div>
+        </div>
+        {{/Example}}
+      </div>
+
+      {{#Picture}}
+      <div class="dh-image">
+        <div class="image tappable {{Tags}}" id="pic-box">{{Picture}}</div>
+      </div>
+      {{/Picture}}
+    </div>
+
+    <!-- 详细笔记 / AI 回答区：顶部 (1/N) 标题 + < > 翻页 -->
+    {{#Note}}
+    <div class="main-def" id="main-def">
+      <div class="dict-toolbar hidden" id="dict-toolbar">
+        <div class="dict-meta">
+          <span class="dict-counter" id="dict-counter"></span>
+          <span class="dict-name" id="dict-name"></span>
+        </div>
+        <div class="dict-nav hidden" id="dict-nav">
+          <button type="button" class="dict-btn" id="dict-prev" aria-label="上一页">&#8249;</button>
+          <button type="button" class="dict-btn" id="dict-next" aria-label="下一页">&#8250;</button>
+        </div>
+      </div>
+
+      <div class="definition note-body" id="note-root">{{Note}}</div>
+    </div>
+    {{/Note}}
+
+    <!-- 图片灯箱 -->
+    <div class="modal-bg tappable" id="modal-bg">
+      <div class="img-popup" id="img-popup"></div>
+    </div>
+
+    {{#Source}}
+    <details class="misc-details" id="misc-details">
+      <summary>Source</summary>
+      <div class="misc-info">{{Source}}</div>
+    </details>
+    {{/Source}}
+  </main>
+
+  <footer>
+    {{#Tags}}
+    <div class="tags-container" id="tags-container"></div>
+    {{/Tags}}
+  </footer>
+</div>
+
+<script>
+(function() {
+  function getCssOption(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+    if (!val) return fallback;
+    return val.trim().replace(/^['"]|['"]$/g, "").trim().toLowerCase() || fallback;
+  }
+
+  const root = document.getElementById("hitsuji-sentence");
+  if (!root) return;
+
+  // ---------- 1. 模式与用户设置 ----------
+  function applyUserSettings() {
+    const defaultMode = getCssOption("--default-mode", "cn") === "jp" ? "jp" : "cn";
+    const rawMode = (root.dataset.rawMode || "").trim().toLowerCase();
+    let mode = defaultMode;
+    if (rawMode) {
+      if (/^(cn|zh|0|speak|false|off)$/.test(rawMode)) mode = "cn";
+      else mode = "jp";
+    }
+    root.classList.remove("mode-cn", "mode-jp");
+    root.classList.add("mode-" + mode);
+    root.dataset.mode = mode;
+
+    const opts = [
+      ["--main-picture-position", "right"],
+      ["--back-furigana", "always"],
+      ["--open-source", "off"],
+    ];
+    for (const [opt, fb] of opts) {
+      const v = getCssOption(opt, fb);
+      root.setAttribute("data-" + opt.slice(2), v);
+      if (opt === "--open-source" && v === "on") {
+        const misc = document.getElementById("misc-details");
+        if (misc) misc.open = true;
+      }
+    }
+  }
+
+  // ---------- 2. 语境徽章与顶栏整理 ----------
+  function setupTopMeta() {
+    root.querySelectorAll(".context-badges").forEach(el => {
+      const raw = (el.textContent || "").trim();
+      if (!raw) { el.remove(); return; }
+      const parts = raw.split(/[、,，|\/]+/).map(s => s.trim()).filter(Boolean);
+      el.innerHTML = "";
+      parts.forEach(p => {
+        const span = document.createElement("span");
+        span.className = "context-pill";
+        span.textContent = p;
+        el.appendChild(span);
+      });
+    });
+
+    const ctxEl = root.querySelector(".context-badges");
+    const audioEl = document.getElementById("audio-buttons");
+    const divider = document.getElementById("meta-divider");
+    const topMeta = document.getElementById("top-meta");
+
+    const hasCtx = Boolean(ctxEl && ctxEl.textContent.trim());
+    const hasAudio = Boolean(audioEl && (audioEl.querySelector(".replay-button, .replaybutton, .soundLink, audio") || audioEl.textContent.trim()));
+
+    if (divider) divider.style.display = (hasCtx && hasAudio) ? "inline-block" : "none";
+    if (!hasCtx && !hasAudio && topMeta) topMeta.classList.add("is-empty");
+  }
+
+  // ---------- 3. 补充例句模糊遮罩（背面默认清晰，可通过 CSS 开关开启） ----------
+  function setupExampleBlur() {
+    const wrap = document.getElementById("back-example-wrap");
+    if (!wrap) return;
+    if (!wrap.textContent.trim()) {
+      wrap.classList.add("is-empty");
+      return;
+    }
+    const tags = (root.dataset.tags || "").toLowerCase().split(/\s+/);
+    const blurMode = getCssOption("--back-example-blur", "off");
+    const isNSFW = tags.includes("nsfw");
+
+    if (blurMode === "on" || (blurMode === "nsfw" && isNSFW)) {
+      wrap.classList.add("blur-active");
+      requestAnimationFrame(() => wrap.classList.add("blur-animated"));
+      wrap.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, video, audio")) return;
+        if (window.getSelection && String(window.getSelection()).length) return;
+        wrap.classList.toggle("unblurred");
+      });
+    }
+  }
+
+  // ---------- 4. AI 粘贴样式自动净化 ----------
+  function isAchromaticColor(colorStr) {
+    if (!colorStr) return false;
+    const s = colorStr.trim().toLowerCase();
+    if (["black", "white", "gray", "grey", "inherit", "initial", "unset", "currentcolor", "windowtext"].includes(s)) {
+      return true;
+    }
+    // 解析 rgb(...) / rgba(...)
+    const rgb = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (rgb) {
+      const r = +rgb[1], g = +rgb[2], b = +rgb[3];
+      return (Math.max(r, g, b) - Math.min(r, g, b)) < 36;
+    }
+    // 解析 #rgb / #rrggbb
+    const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+    if (hex) {
+      let h = hex[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return (Math.max(r, g, b) - Math.min(r, g, b)) < 36;
+    }
+    return false;
+  }
+
+  function sanitizeNoteStyles(container) {
+    if (getCssOption("--clean-paste-styles", "on") === "off") return;
+    const propsToStrip = [
+      "background", "background-color", "background-image",
+      "font-family", "font-size", "line-height", "letter-spacing",
+      "caret-color", "box-sizing", "max-width", "width", "height",
+      "border-color", "outline-color"
+    ];
+    container.querySelectorAll("[style], font").forEach(el => {
+      if (el.tagName === "FONT") {
+        const c = el.getAttribute("color");
+        if (!c || isAchromaticColor(c)) el.removeAttribute("color");
+        el.removeAttribute("face");
+        el.removeAttribute("size");
+      }
+      if (!el.style) return;
+      for (const prop of propsToStrip) {
+        el.style.removeProperty(prop);
+      }
+      const inlineColor = el.style.getPropertyValue("color");
+      if (inlineColor && isAchromaticColor(inlineColor)) {
+        el.style.removeProperty("color");
+      }
+      if (el.tagName !== "PRE" && el.tagName !== "CODE") {
+        if (el.style.getPropertyValue("white-space") === "pre-wrap") {
+          el.style.removeProperty("white-space");
+        }
+      }
+      if (!el.getAttribute("style") || !el.getAttribute("style").trim()) {
+        el.removeAttribute("style");
+      }
+    });
+  }
+
+  // ---------- 4.5 Note 区行内假名自动渲染（仅转换 漢字[かな]，不误伤中文/英文方括号） ----------
+  function renderNoteInlineFurigana(container) {
+    if (getCssOption("--note-furigana", "on") === "off") return;
+    const re = /([一-龯々ヶ〆ヵ]+)\[([ぁ-んァ-ヶー]+)\]/g;
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.includes("[")) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest("code, pre, ruby, rt, script, style")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const targets = [];
+    let cur;
+    while ((cur = walker.nextNode())) targets.push(cur);
+
+    for (const textNode of targets) {
+      const val = textNode.nodeValue;
+      re.lastIndex = 0;
+      if (!re.test(val)) continue;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let m;
+      while ((m = re.exec(val)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+        const ruby = document.createElement("ruby");
+        ruby.appendChild(document.createTextNode(m[1]));
+        const rt = document.createElement("rt");
+        rt.textContent = m[2];
+        ruby.appendChild(rt);
+        frag.appendChild(ruby);
+        last = re.lastIndex;
+      }
+      if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+      textNode.parentNode.replaceChild(frag, textNode);
+    }
+  }
+
+  // ---------- 4.6 句块与解析行间距优化（解决粘贴后多句挤在一起的问题） ----------
+  function isExplainLineText(text) {
+    return /^\s*(?:👉|💡|📌|▸|▶|→|注[：:]|说明[：:])/.test(text || "");
+  }
+
+  function isSpacerElement(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName === "BR") return true;
+    if (!/^(P|DIV)$/.test(el.tagName)) return false;
+    if (el.querySelector("img, video, audio, ul, ol, table, hr")) return false;
+    return !(el.textContent || "").replace(/\u00a0/g, "").trim();
+  }
+
+  function splitBrBlockIntoLines(block) {
+    const groups = [];
+    let bucket = [];
+    for (const n of Array.from(block.childNodes)) {
+      if (n.nodeType === 1 && n.tagName === "BR") {
+        if (bucket.some(x => !isBlankNode(x))) groups.push(bucket);
+        bucket = [];
+      } else {
+        bucket.push(n);
+      }
+    }
+    if (bucket.some(x => !isBlankNode(x))) groups.push(bucket);
+    if (groups.length < 2) return null;
+
+    const hasExplain = groups.some(g => isExplainLineText(g.map(x => x.textContent || "").join("")));
+    if (!hasExplain) return null;
+
+    const frag = document.createDocumentFragment();
+    groups.forEach(g => {
+      const div = document.createElement("div");
+      g.forEach(n => div.appendChild(n));
+      frag.appendChild(div);
+    });
+    block.parentNode.replaceChild(frag, block);
+    return true;
+  }
+
+  function enhanceNotePageLayout(pageEl) {
+    // 1) 把同一 <p>/<div> 内由 <br> 粘连的“句子 + 👉解析”拆成独立块，便于精准控距
+    Array.from(pageEl.children).forEach(child => {
+      if (child.classList.contains("note-intro")) return;
+      if (/^(P|DIV)$/.test(child.tagName) && child.querySelector("br") && !child.querySelector("ul, ol, table")) {
+        splitBrBlockIntoLines(child);
+      }
+    });
+
+    // 2) 若整页本身是直接挂在 pageEl 下的散落节点 + <br>（未包 <p>/<div>），也做同样拆分
+    if (Array.from(pageEl.childNodes).some(n => n.nodeType === 1 && n.tagName === "BR")) {
+      const hasExplain = isExplainLineText(pageEl.textContent) || /[👉💡📌]/.test(pageEl.textContent);
+      if (hasExplain) {
+        const groups = [];
+        let bucket = [];
+        for (const n of Array.from(pageEl.childNodes)) {
+          if (n.nodeType === 1 && (n.classList.contains("note-intro") || /^(UL|OL|TABLE|BLOCKQUOTE|H[1-4]|P|DIV)$/.test(n.tagName))) {
+            if (bucket.some(x => !isBlankNode(x))) {
+              const d = document.createElement("div");
+              bucket.forEach(x => d.appendChild(x));
+              groups.push(d);
+            }
+            bucket = [];
+            groups.push(n);
+          } else if (n.nodeType === 1 && n.tagName === "BR") {
+            if (bucket.some(x => !isBlankNode(x))) {
+              const d = document.createElement("div");
+              bucket.forEach(x => d.appendChild(x));
+              groups.push(d);
+            }
+            bucket = [];
+          } else {
+            bucket.push(n);
+          }
+        }
+        if (bucket.some(x => !isBlankNode(x))) {
+          const d = document.createElement("div");
+          bucket.forEach(x => d.appendChild(x));
+          groups.push(d);
+        }
+        pageEl.innerHTML = "";
+        groups.forEach(g => pageEl.appendChild(g));
+      }
+    }
+
+    // 3) 标记 .note-explain 与 .note-entry，并折叠冗余空白占位块以统一每条间距
+    const children = Array.from(pageEl.children);
+    const hasStructuredExplain = children.some(el => !el.classList.contains("note-intro") && isExplainLineText(el.textContent));
+
+    if (hasStructuredExplain) {
+      children.forEach(el => {
+        if (el.classList.contains("note-intro")) return;
+        if (isSpacerElement(el)) {
+          el.remove();
+          return;
+        }
+        if (/^(P|DIV)$/.test(el.tagName)) {
+          if (isExplainLineText(el.textContent)) {
+            el.classList.add("note-explain");
+          } else {
+            el.classList.add("note-entry");
+          }
+        }
+      });
+    }
+
+    // 4) 列表 <li> 内部若含 <br> + 👉 解析，同样给解析行加柔和间距
+    pageEl.querySelectorAll("li").forEach(li => {
+      if (!li.querySelector("br") || !/[👉💡📌]/.test(li.textContent)) return;
+      const nodes = Array.from(li.childNodes);
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.nodeType === 1 && n.tagName === "BR") {
+          // 查看紧随其后的非空节点是否以 👉 开头
+          let nextIdx = i + 1;
+          while (nextIdx < nodes.length && isBlankNode(nodes[nextIdx]) && !(nodes[nextIdx].nodeType === 1 && nodes[nextIdx].tagName === "BR")) {
+            nextIdx++;
+          }
+          const nextNode = nodes[nextIdx];
+          if (nextNode && isExplainLineText(nextNode.textContent)) {
+            const explainDiv = document.createElement("div");
+            explainDiv.className = "note-li-explain";
+            // 收集直到下一个 <br> 或嵌套列表前的所有节点
+            let j = nextIdx;
+            while (j < nodes.length) {
+              const cur = nodes[j];
+              if (cur.nodeType === 1 && /^(BR|UL|OL)$/.test(cur.tagName)) break;
+              explainDiv.appendChild(cur);
+              j++;
+            }
+            n.replaceWith(explainDiv);
+            i = j - 1;
+          }
+        }
+      }
+    });
+  }
+
+  // ---------- 5. 笔记智能分页（支持 --- / <hr> + AI 标题 + Gemini 嵌套列表） ----------
+  function isBlankNode(node) {
+    if (!node) return true;
+    if (node.nodeType === 3) return !node.textContent.trim();
+    if (node.nodeType === 1) {
+      if (node.tagName === "BR") return true;
+      return !node.textContent.trim() && !node.querySelector("img, video, audio, hr, table");
+    }
+    return true;
+  }
+
+  function isDividerNode(node) {
+    if (!node) return false;
+    if (node.nodeType === 1 && node.tagName === "HR") return true;
+    if (node.nodeType === 1 && /^\s*-{3,}\s*$/.test(node.textContent) && !node.querySelector("img, ul, ol, table")) return true;
+    if (node.nodeType === 3 && /^\s*-{3,}\s*$/.test(node.textContent)) return true;
+    return false;
+  }
+
+  function cleanTitleText(text) {
+    return (text || "")
+      .replace(/^[\s#•·\-—]+/, "")
+      .replace(/\s+/g, " ")
+      .replace(/[：:]\s*$/, "")
+      .trim();
+  }
+
+  function isNumberedHeaderNode(node) {
+    if (!node || node.nodeType !== 1 || !/^(P|DIV)$/.test(node.tagName)) return false;
+    if (node.querySelector("ul, ol, table, img")) return false;
+    const text = (node.textContent || "").trim();
+    if (!text || text.length > 90) return false;
+    const numberedRe = /^(?:[1-9]\d?[\.、．\)）]|[一二三四五六七八九十]+[、\.．\)）]|【[^】]{1,28}】|\[[^\]]{1,28}\])\s*\S*/;
+    if (!numberedRe.test(text)) return false;
+    const hasBold = Boolean(node.querySelector("b, strong"));
+    const nextEl = node.nextElementSibling;
+    return hasBold || Boolean(nextEl && /^(UL|OL|P|DIV|BLOCKQUOTE)$/.test(nextEl.tagName));
+  }
+
+  function isBoldTitleNode(node) {
+    if (!node || node.nodeType !== 1 || !/^(P|DIV)$/.test(node.tagName)) return false;
+    if (node.querySelector("ul, ol, table, img")) return false;
+    const text = (node.textContent || "").trim();
+    if (!text || text.length > 42 || /[。！？!?]$/.test(text)) return false;
+    const nonWsChildren = Array.from(node.childNodes).filter(n => !isBlankNode(n));
+    const allBold = nonWsChildren.length > 0 && nonWsChildren.every(n => n.nodeType === 1 && /^(B|STRONG)$/.test(n.tagName));
+    if (!allBold) return false;
+    const nextEl = node.nextElementSibling;
+    return Boolean(nextEl && /^(UL|OL)$/.test(nextEl.tagName));
+  }
+
+  function isHeadingLikeNode(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (/^H[1-4]$/.test(node.tagName)) return true;
+    return isNumberedHeaderNode(node) || isBoldTitleNode(node);
+  }
+
+  // 递归解包 Anki 编辑器偶尔生成的单一外层 wrapper <div>
+  function unwrapSingleContainer(container) {
+    let cur = container;
+    for (let depth = 0; depth < 3; depth++) {
+      const meaningful = Array.from(cur.childNodes).filter(n => !isBlankNode(n));
+      if (meaningful.length === 1 && meaningful[0].nodeType === 1 && /^(DIV|SECTION|ARTICLE)$/.test(meaningful[0].tagName)) {
+        cur = meaningful[0];
+      } else {
+        break;
+      }
+    }
+    return cur;
+  }
+
+  function makePageDiv(nodes, introNodes) {
+    const page = document.createElement("div");
+    page.className = "note-page";
+    if (introNodes && introNodes.length > 0) {
+      const introBox = document.createElement("div");
+      introBox.className = "note-intro";
+      introNodes.forEach(n => introBox.appendChild(n));
+      page.appendChild(introBox);
+    }
+    nodes.forEach(n => page.appendChild(n));
+    return page;
+  }
+
+  // 从手写/分割线页面里提取首个标题行作为顶栏标题
+  function extractPageTitle(nodes, fallback) {
+    const first = nodes.find(n => !isBlankNode(n));
+    if (!first) return { title: fallback, bodyNodes: nodes };
+    if (first.nodeType === 1 && (/^H[1-4]$/.test(first.tagName) || isHeadingLikeNode(first))) {
+      const title = cleanTitleText(first.textContent);
+      if (title) {
+        return { title, bodyNodes: nodes.filter(n => n !== first) };
+      }
+    }
+    return { title: fallback, bodyNodes: nodes };
+  }
+
+  // 处理 Gemini 风格外层 <ol><li>标题 + 嵌套 <ul></li></ol>
+  function trySplitNestedOl(workRoot) {
+    const children = Array.from(workRoot.childNodes).filter(n => !isBlankNode(n));
+    const olIndices = [];
+    children.forEach((n, idx) => {
+      if (n.nodeType === 1 && n.tagName === "OL") {
+        const lis = Array.from(n.children).filter(c => c.tagName === "LI");
+        const structuredCount = lis.filter(li => li.querySelector("ul, ol") || li.querySelectorAll("p, div").length >= 2).length;
+        if (lis.length >= 2 && structuredCount >= 2) {
+          olIndices.push(idx);
+        }
+      }
+    });
+    if (olIndices.length !== 1) return null;
+
+    const olIdx = olIndices[0];
+    const olEl = children[olIdx];
+    const preNodes = children.slice(0, olIdx);
+    const postNodes = children.slice(olIdx + 1);
+
+    const pages = [];
+    const preHasList = preNodes.some(n => n.nodeType === 1 && (n.tagName === "UL" || n.tagName === "OL" || n.querySelector("ul, ol")));
+    const preLen = preNodes.map(n => n.textContent || "").join("").trim().length;
+    let leadIntro = null;
+
+    if (preNodes.length > 0) {
+      if (!preHasList && preLen <= 180) {
+        leadIntro = preNodes;
+      } else {
+        const { title, bodyNodes } = extractPageTitle(preNodes, "概览");
+        pages.push({ title, el: makePageDiv(bodyNodes.length ? bodyNodes : preNodes) });
+      }
+    }
+
+    const startNum = parseInt(olEl.getAttribute("start") || "1", 10) || 1;
+    const lis = Array.from(olEl.children).filter(c => c.tagName === "LI");
+
+    lis.forEach((li, i) => {
+      const num = startNum + i;
+      const liNodes = Array.from(li.childNodes).filter(n => !isBlankNode(n));
+      let rawTitle = "";
+      const bodyNodes = [];
+
+      // 提取 li 开头的标题（在嵌套 ul/ol 之前的第一个节点/文本）
+      let titleConsumed = false;
+      for (const child of liNodes) {
+        if (!titleConsumed) {
+          if (child.nodeType === 1 && /^(UL|OL)$/.test(child.tagName)) {
+            titleConsumed = true;
+            bodyNodes.push(child);
+            continue;
+          }
+          if (child.nodeType === 3) {
+            const t = child.textContent.trim();
+            if (t) {
+              rawTitle += (rawTitle ? " " : "") + t;
+              titleConsumed = true;
+              continue;
+            }
+          }
+          if (child.nodeType === 1 && /^(P|DIV|H[1-4]|STRONG|B|SPAN)$/.test(child.tagName) && !child.querySelector("ul, ol")) {
+            const t = child.textContent.trim();
+            if (t && t.length <= 90) {
+              rawTitle = t;
+              titleConsumed = true;
+              continue;
+            }
+          }
+          titleConsumed = true;
+        }
+        bodyNodes.push(child);
+      }
+
+      const cleaned = cleanTitleText(rawTitle);
+      const hasNumPrefix = /^[1-9]\d?[\.、．\)）]/.test(cleaned);
+      const finalTitle = cleaned ? (hasNumPrefix ? cleaned : `${num}. ${cleaned}`) : `版本 ${num}`;
+      const contentNodes = bodyNodes.length > 0 ? bodyNodes : Array.from(li.childNodes);
+      pages.push({
+        title: finalTitle,
+        el: makePageDiv(contentNodes, i === 0 ? leadIntro : null)
+      });
+    });
+
+    if (postNodes.length > 0) {
+      const { title, bodyNodes } = extractPageTitle(postNodes, "补充说明");
+      pages.push({ title, el: makePageDiv(bodyNodes.length ? bodyNodes : postNodes) });
+    }
+
+    return pages.length >= 2 ? pages : null;
+  }
+
+  // 处理平级标题（优先严格按 h1~h4，其次按编号标题，最后才回退到纯加粗列表标题）
+  function trySplitByHeadings(workRoot) {
+    const children = Array.from(workRoot.childNodes).filter(n => !isBlankNode(n));
+    let headingIndices = [];
+    children.forEach((n, idx) => {
+      if (n.nodeType === 1 && /^H[1-4]$/.test(n.tagName)) headingIndices.push(idx);
+    });
+    if (headingIndices.length < 2) {
+      headingIndices = [];
+      children.forEach((n, idx) => {
+        if (isNumberedHeaderNode(n)) headingIndices.push(idx);
+      });
+    }
+    if (headingIndices.length < 2) {
+      headingIndices = [];
+      children.forEach((n, idx) => {
+        if (isBoldTitleNode(n)) headingIndices.push(idx);
+      });
+    }
+    if (headingIndices.length < 2) return null;
+
+    const pages = [];
+    const preNodes = children.slice(0, headingIndices[0]);
+    const preHasList = preNodes.some(n => n.nodeType === 1 && (n.tagName === "UL" || n.tagName === "OL" || n.querySelector("ul, ol")));
+    const preLen = preNodes.map(n => n.textContent || "").join("").trim().length;
+    let leadIntro = null;
+
+    if (preNodes.length > 0) {
+      if (!preHasList && preLen <= 180) {
+        leadIntro = preNodes;
+      } else {
+        pages.push({ title: "概览", el: makePageDiv(preNodes) });
+      }
+    }
+
+    for (let i = 0; i < headingIndices.length; i++) {
+      const hIdx = headingIndices[i];
+      const nextIdx = i + 1 < headingIndices.length ? headingIndices[i + 1] : children.length;
+      const headingNode = children[hIdx];
+      const bodyNodes = children.slice(hIdx + 1, nextIdx);
+      const title = cleanTitleText(headingNode.textContent) || `第 ${i + 1} 页`;
+      const nodesForPage = bodyNodes.length > 0 ? bodyNodes : [headingNode];
+      pages.push({
+        title,
+        el: makePageDiv(nodesForPage, i === 0 ? leadIntro : null)
+      });
+    }
+
+    return pages.length >= 2 ? pages : null;
+  }
+
+  // 处理手动 --- 或 <hr> 分页
+  function trySplitByDividers(workRoot) {
+    const children = Array.from(workRoot.childNodes);
+    if (!children.some(isDividerNode)) return null;
+
+    const buckets = [];
+    let current = [];
+    for (const n of children) {
+      if (isDividerNode(n)) {
+        const meaningful = current.filter(x => !isBlankNode(x));
+        if (meaningful.length > 0) buckets.push(meaningful);
+        current = [];
+      } else {
+        current.push(n);
+      }
+    }
+    const tail = current.filter(x => !isBlankNode(x));
+    if (tail.length > 0) buckets.push(tail);
+
+    if (buckets.length < 2) return null;
+
+    return buckets.map((nodes, idx) => {
+      const { title, bodyNodes } = extractPageTitle(nodes, `笔记 ${idx + 1}`);
+      return {
+        title,
+        el: makePageDiv(bodyNodes.length > 0 ? bodyNodes : nodes)
+      };
+    });
+  }
+
+  function setupNotePagination() {
+    window.__hitsujiSentenceStep = null;
+    const noteRoot = document.getElementById("note-root");
+    const mainDef = document.getElementById("main-def");
+    const toolbar = document.getElementById("dict-toolbar");
+    const counterEl = document.getElementById("dict-counter");
+    const nameEl = document.getElementById("dict-name");
+    const navEl = document.getElementById("dict-nav");
+    const prevBtn = document.getElementById("dict-prev");
+    const nextBtn = document.getElementById("dict-next");
+
+    if (!noteRoot || !mainDef) return;
+    if (isBlankNode(noteRoot)) {
+      mainDef.style.display = "none";
+      return;
+    }
+
+    sanitizeNoteStyles(noteRoot);
+    renderNoteInlineFurigana(noteRoot);
+
+    const autoHeading = getCssOption("--auto-page-headings", "on") !== "off";
+    const workRoot = unwrapSingleContainer(noteRoot);
+
+    let pages = trySplitByDividers(workRoot);
+    if (!pages && autoHeading) {
+      pages = trySplitByHeadings(workRoot) || trySplitNestedOl(workRoot);
+    }
+
+    if (pages && pages.length >= 2) {
+      noteRoot.innerHTML = "";
+      pages.forEach(p => noteRoot.appendChild(p.el));
+    } else {
+      const singleEl = document.createElement("div");
+      singleEl.className = "note-page";
+      while (noteRoot.firstChild) singleEl.appendChild(noteRoot.firstChild);
+      noteRoot.appendChild(singleEl);
+      pages = [{ title: "笔记", el: singleEl }];
+    }
+
+    pages.forEach(p => enhanceNotePageLayout(p.el));
+
+    let currentIndex = 0;
+
+    function render() {
+      const total = pages.length;
+      currentIndex = ((currentIndex % total) + total) % total;
+
+      pages.forEach((p, i) => {
+        p.el.classList.toggle("dict-hidden", i !== currentIndex);
+      });
+
+      const cur = pages[currentIndex];
+      toolbar.classList.remove("hidden");
+      counterEl.textContent = total > 1 ? `(${currentIndex + 1}/${total})` : "";
+      nameEl.textContent = cur.title;
+      navEl.classList.toggle("hidden", total <= 1);
+    }
+
+    function step(delta) {
+      if (pages.length <= 1) return;
+      currentIndex += delta;
+      render();
+    }
+
+    prevBtn?.addEventListener("click", (e) => { e.preventDefault(); step(-1); });
+    nextBtn?.addEventListener("click", (e) => { e.preventDefault(); step(1); });
+
+    window.__hitsujiSentenceStep = step;
+    if (!window.__hitsujiSentenceKeyBound) {
+      document.addEventListener("keydown", (e) => {
+        if (!document.getElementById("hitsuji-sentence")) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === "ArrowLeft" && window.__hitsujiSentenceStep) window.__hitsujiSentenceStep(-1);
+        else if (e.key === "ArrowRight" && window.__hitsujiSentenceStep) window.__hitsujiSentenceStep(1);
+      });
+      window.__hitsujiSentenceKeyBound = true;
+    }
+
+    render();
+  }
+
+  // ---------- 6. 配图 NSFW 模糊与灯箱放大 ----------
+  function setupImages() {
+    const picBox = document.getElementById("pic-box");
+    if (picBox && /\bnsfw\b/i.test(picBox.className)) {
+      picBox.addEventListener("click", (e) => {
+        if (!picBox.classList.contains("unblurred")) {
+          e.stopPropagation();
+          picBox.classList.add("unblurred");
+        }
+      }, true);
+    }
+
+    const modalBg = document.getElementById("modal-bg");
+    const imgPopup = document.getElementById("img-popup");
+    if (!modalBg || !imgPopup) return;
+
+    root.querySelectorAll(".dh-image img, .note-body img").forEach(img => {
+      img.addEventListener("click", () => {
+        const container = document.createElement("div");
+        container.className = "img-popup-container";
+        const big = document.createElement("img");
+        big.src = img.src;
+        big.className = "img-popup-img";
+        container.appendChild(big);
+        imgPopup.innerHTML = "";
+        imgPopup.appendChild(container);
+        modalBg.classList.add("active");
+      });
+    });
+
+    modalBg.addEventListener("click", () => {
+      modalBg.classList.remove("active");
+      setTimeout(() => { imgPopup.innerHTML = ""; }, 250);
+    });
+  }
+
+  // ---------- 7. 底部标签拆分 ----------
+  function splitTags() {
+    const c = document.getElementById("tags-container");
+    if (!c) return;
+    const raw = (root.dataset.tags || "").trim();
+    if (!raw) { c.remove(); return; }
+    c.innerHTML = "";
+    raw.split(/\s+/).forEach(t => {
+      const d = document.createElement("div");
+      d.className = "tags";
+      d.textContent = t;
+      c.appendChild(d);
+    });
+  }
+
+  applyUserSettings();
+  setupTopMeta();
+  setupExampleBlur();
+  setupNotePagination();
+  setupImages();
+  splitTags();
+})();
+</script>

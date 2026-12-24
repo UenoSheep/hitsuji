@@ -1,0 +1,986 @@
+/* =========================================================
+ * Hitsuji-JP-Sentence — Anki Note Type
+ * 日语句子 / 固定搭配 / 口语表达卡片模板
+ * Part of the Hitsuji template family (based on donkuri/lapis)
+ * License: GNU General Public License v3.0 (GPL-3.0)
+ * ========================================================= */
+
+/* =========================================================
+ * 用户自定义开关（直接修改引号内的值即可）
+ * ========================================================= */
+:root {
+  /* 宽度设置：与 Hitsuji-JP / Hitsuji-EN 保持一致 */
+  --max-width: 1200px;
+  --viewport-width: 96%;
+
+  /* 全局默认模式（Mode 字段留空时生效）："cn"（正面中文，练说得出）| "jp"（正面日语，练看懂） */
+  --default-mode: "cn";
+
+  /* 假名显示控制（支持 漢字[かんじ] 与 <ruby> 格式）
+   * 背面默认始终显示："always"（始终显示）| "hover"（悬停显示）| "off"（隐藏）
+   * 正面（jp模式）默认隐藏防剧透："off" | "hover" | "always" */
+  --back-furigana: "always";
+  --front-furigana: "off";
+
+  /* Note 区自动按 AI 小标题 / 编号版本分页："on"（开启）| "off"（仅使用 --- / <hr> 手动分页） */
+  --auto-page-headings: "on";
+
+  /* 自动净化从 ChatGPT / Gemini 等网页复制粘贴进来的杂乱背景色与字体色："on" | "off" */
+  --clean-paste-styles: "on";
+
+  /* Note 区自动将 漢字[かな] 渲染为上方振假名（不误伤中文/英文方括号）："on" | "off" */
+  --note-furigana: "on";
+
+  /* Note 区相邻日语句块之间的留白间距（越大越清爽） */
+  --note-entry-gap: 1.35em;
+
+  /* 正面 Hint 提示是否默认折叠为点击按钮："on"（默认折叠）| "off"（直接显示） */
+  --hint-collapsed: "on";
+
+  /* 补充例句模糊遮罩：
+   * 正面（jp模式）："on"（默认模糊）| "nsfw" | "off"
+   * 背面："off"（默认清晰）| "on" | "nsfw" */
+  --example-blur: "on";
+  --back-example-blur: "off";
+  --sentence-blur-radius: 7px;
+
+  /* 图片位置："right"（右侧）| "left"（左侧） */
+  --main-picture-position: "right";
+  --mobile-main-picture-position: "right";
+
+  /* 是否默认展开底部来源（Source）："off" | "on" */
+  --open-source: "off";
+
+  /* 桌面端字号（专为整句 / 短语 / AI 分级笔记调校） */
+  --pc-main-font-size: 16px;
+  --pc-front-main-size: 32px;
+  --pc-back-expr-size: 30px;
+  --pc-back-meaning-size: 21px;
+  --pc-note-only-meaning-size: 28px;
+  --pc-example-size: 19px;
+  --pc-note-size: 16.5px;
+  --pc-hint-font-size: 16px;
+
+  /* 移动端字号 */
+  --mobile-main-font-size: 15px;
+  --mobile-front-main-size: 24px;
+  --mobile-back-expr-size: 23px;
+  --mobile-back-meaning-size: 18px;
+  --mobile-note-only-meaning-size: 22px;
+  --mobile-example-size: 16.5px;
+  --mobile-note-size: 15.5px;
+  --mobile-hint-font-size: 15px;
+
+  /* 配色（浅色 / 暗色 — 与 Hitsuji 系列完全统一） */
+  --light-mode-bg-color: #f6f7f9;
+  --light-mode-fg-color: #24292f;
+  --light-mode-card-bg: #ffffff;
+  --light-mode-accent: #0284c7;
+  --light-mode-highlight-bg: rgba(2, 132, 199, 0.14);
+  --light-mode-highlight-fg: #0369a1;
+  --light-mode-badge-bg: rgba(2, 132, 199, 0.11);
+  --light-mode-badge-fg: #0369a1;
+  --light-mode-badge-border: rgba(2, 132, 199, 0.24);
+
+  --dark-mode-bg-color: #242528;
+  --dark-mode-fg-color: #eceef2;
+  --dark-mode-card-bg: #1c1d20;
+  --dark-mode-accent: #7dd3fc;
+  --dark-mode-highlight-bg: rgba(56, 189, 248, 0.18);
+  --dark-mode-highlight-fg: #7dd3fc;
+  --dark-mode-badge-bg: rgba(56, 189, 248, 0.14);
+  --dark-mode-badge-fg: #7dd3fc;
+  --dark-mode-badge-border: rgba(125, 211, 252, 0.25);
+
+  --light-mode-image-brightness: 90%;
+  --dark-mode-image-brightness: 85%;
+}
+
+:root {
+  --font-main: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "BIZ UDPGothic", "Noto Sans JP", "Noto Sans CJK JP", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.card {
+  background-color: var(--bg-color) !important;
+  color: var(--fg-color) !important;
+  margin: 0;
+  padding: 12px 0 20px 0;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.card::-webkit-scrollbar {
+  display: none;
+}
+
+/* 暗色主题 */
+.card.nightMode {
+  --bg-color: var(--canvas, var(--dark-mode-bg-color));
+  --fg-color: var(--fg, var(--dark-mode-fg-color));
+  --bg-elevated: var(--dark-mode-card-bg);
+  --bg-inset: rgba(255, 255, 255, 0.06);
+  --bg-inset-hover: rgba(255, 255, 255, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-bar: rgba(255, 255, 255, 0.65);
+  --fg-subtle: rgba(255, 255, 255, 0.54);
+  --fg-muted: rgba(255, 255, 255, 0.76);
+  --highlight-bg: var(--dark-mode-highlight-bg);
+  --highlight-fg: var(--dark-mode-highlight-fg);
+  --badge-bg: var(--dark-mode-badge-bg);
+  --badge-fg: var(--dark-mode-badge-fg);
+  --badge-border: var(--dark-mode-badge-border);
+  --image-brightness: var(--dark-mode-image-brightness);
+  --blur-chip-bg: rgba(255, 255, 255, 0.04);
+  --intro-bg: rgba(255, 255, 255, 0.035);
+}
+
+.android .nightMode {
+  --bg-color: #16171a;
+  --bg-elevated: #222429;
+  --fg-color: #f3f4f6;
+}
+
+.android .nightMode.ankidroid_dark_mode {
+  --bg-color: #242528;
+  --bg-elevated: #1c1d20;
+}
+
+/* 浅色主题 */
+.card:not(.nightMode) {
+  --bg-color: var(--light-mode-bg-color);
+  --fg-color: var(--light-mode-fg-color);
+  --bg-elevated: var(--light-mode-card-bg);
+  --bg-inset: rgba(0, 0, 0, 0.05);
+  --bg-inset-hover: rgba(0, 0, 0, 0.1);
+  --border-subtle: rgba(0, 0, 0, 0.09);
+  --accent-bar: #64748b;
+  --fg-subtle: rgba(0, 0, 0, 0.52);
+  --fg-muted: rgba(0, 0, 0, 0.74);
+  --highlight-bg: var(--light-mode-highlight-bg);
+  --highlight-fg: var(--light-mode-highlight-fg);
+  --badge-bg: var(--light-mode-badge-bg);
+  --badge-fg: var(--light-mode-badge-fg);
+  --badge-border: var(--light-mode-badge-border);
+  --image-brightness: var(--light-mode-image-brightness);
+  --blur-chip-bg: rgba(0, 0, 0, 0.035);
+  --intro-bg: rgba(0, 0, 0, 0.028);
+}
+
+/* 响应式字号映射 */
+html {
+  --main-font-size: var(--pc-main-font-size);
+  --front-main-size: var(--pc-front-main-size);
+  --back-expr-size: var(--pc-back-expr-size);
+  --back-meaning-size: var(--pc-back-meaning-size);
+  --note-only-meaning-size: var(--pc-note-only-meaning-size);
+  --example-size: var(--pc-example-size);
+  --note-size: var(--pc-note-size);
+  --hint-font-size: var(--pc-hint-font-size);
+}
+
+html.mobile {
+  --main-font-size: var(--mobile-main-font-size);
+  --front-main-size: var(--mobile-front-main-size);
+  --back-expr-size: var(--mobile-back-expr-size);
+  --back-meaning-size: var(--mobile-back-meaning-size);
+  --note-only-meaning-size: var(--mobile-note-only-meaning-size);
+  --example-size: var(--mobile-example-size);
+  --note-size: var(--mobile-note-size);
+  --hint-font-size: var(--mobile-hint-font-size);
+  --main-picture-position: var(--mobile-main-picture-position);
+}
+
+/* 主容器 */
+#hitsuji-sentence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100vh - 36px);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-main);
+  font-size: var(--main-font-size);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+#hitsuji-sentence *,
+#hitsuji-sentence *::before,
+#hitsuji-sentence *::after {
+  box-sizing: border-box;
+}
+
+main {
+  width: min(var(--max-width), var(--viewport-width));
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.mobile main {
+  width: calc(100% - 14px);
+}
+
+@media (max-width: 600px) {
+  html {
+    --main-font-size: var(--mobile-main-font-size);
+    --front-main-size: var(--mobile-front-main-size);
+    --back-expr-size: var(--mobile-back-expr-size);
+    --back-meaning-size: var(--mobile-back-meaning-size);
+    --note-only-meaning-size: var(--mobile-note-only-meaning-size);
+    --example-size: var(--mobile-example-size);
+    --note-size: var(--mobile-note-size);
+    --hint-font-size: var(--mobile-hint-font-size);
+  }
+  main { width: calc(100% - 14px); }
+  .dh-vocab { padding: 16px 14px 18px 14px; }
+  .main-def { padding: 10px 14px 14px 14px; }
+  .def-header { flex-direction: column; }
+  .dh-image { max-width: 100%; }
+}
+
+a { color: #3b82f6 !important; }
+.nightMode a { color: #93c5fd !important; }
+
+/* =========================================================
+ * 模式显隐控制（首帧零闪烁）
+ * ========================================================= */
+#hitsuji-sentence.mode-cn .front-jp { display: none; }
+#hitsuji-sentence.mode-jp .front-cn { display: none; }
+
+#hitsuji-sentence.mode-cn .back-meaning-jp { display: none; }
+#hitsuji-sentence.mode-jp .back-meaning-top { display: none; }
+
+.front-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* =========================================================
+ * 顶部主卡片盒
+ * ========================================================= */
+.def-header {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  margin: 0 auto;
+  gap: 14px;
+  position: relative;
+}
+
+.dh-vocab {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 20px 26px 22px 26px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#hitsuji-sentence.is-no-expr .dh-vocab {
+  padding: 16px 24px 18px 24px;
+  gap: 6px;
+}
+
+.mobile .dh-vocab {
+  padding: 16px 14px 18px 14px;
+}
+
+/* 顶部元信息行：语境徽章 + 音频 */
+.top-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 1.4em;
+  line-height: 1.4;
+}
+
+.top-meta:empty,
+.top-meta.is-empty {
+  display: none;
+}
+
+.meta-divider {
+  display: inline-block;
+  width: 1px;
+  height: 0.95em;
+  background-color: var(--fg-subtle);
+  opacity: 0.35;
+  margin: 0 2px;
+  user-select: none;
+}
+
+/* 语境 / 语气胶囊徽章 */
+.context-badges {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.context-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  border: 1px solid var(--badge-border);
+  line-height: 1.45;
+}
+
+/* 正面核心文字 */
+.front-main {
+  font-size: var(--front-main-size);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.front-expr {
+  line-height: 1.7;
+}
+
+/* 背面中文原题（中→日模式） */
+.back-meaning-top {
+  font-size: calc(var(--back-meaning-size) * 0.9);
+  color: var(--fg-subtle);
+  line-height: 1.5;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+/* 懒人直贴模式（Expression 为空）时，中文原题作为顶部核心标题呈现 */
+#hitsuji-sentence.is-no-expr .back-meaning-top {
+  font-size: var(--note-only-meaning-size);
+  color: var(--fg-color);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* 背面主打日语整句 / 短语 */
+.back-expr {
+  font-size: var(--back-expr-size);
+  font-weight: 600;
+  line-height: 1.8;
+  letter-spacing: 0.015em;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* 背面中文释义（jp 模式） */
+.back-meaning-jp {
+  font-size: var(--back-meaning-size);
+  color: var(--fg-muted);
+  line-height: 1.55;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  width: min(680px, 100%);
+  word-break: break-word;
+}
+
+/* 固定搭配高亮（<b> / <strong> / <mark>） */
+.sentence-highlight b,
+.sentence-highlight strong,
+.sentence-highlight .term,
+.sentence-highlight .highlight,
+.sentence-highlight mark {
+  color: var(--highlight-fg);
+  background-color: var(--highlight-bg);
+  font-weight: 600;
+  padding: 0.04em 0.3em;
+  margin: 0 0.06em;
+  border-radius: 5px;
+  text-decoration: none;
+}
+
+/* =========================================================
+ * 假名显示控制（支持 always / hover / off）
+ * ========================================================= */
+ruby {
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.5em;
+  font-weight: 500;
+  color: var(--fg-subtle);
+  user-select: none;
+}
+
+/* 正面假名（默认 off） */
+#hitsuji-sentence[data-front-furigana="off"] .front-view rt {
+  display: none;
+}
+
+#hitsuji-sentence[data-front-furigana="hover"] .front-view rt {
+  visibility: hidden;
+}
+
+#hitsuji-sentence[data-front-furigana="hover"] .front-view ruby:hover rt {
+  visibility: visible;
+}
+
+#hitsuji-sentence[data-front-furigana="always"] .front-view rt {
+  visibility: visible;
+}
+
+/* 背面假名（默认 always；同步作用于主打句、补充例句与 Note 区行内假名） */
+#hitsuji-sentence[data-back-furigana="always"] .back-expr rt,
+#hitsuji-sentence[data-back-furigana="always"] .back-example rt,
+#hitsuji-sentence[data-back-furigana="always"] .note-body rt {
+  visibility: visible;
+}
+
+#hitsuji-sentence[data-back-furigana="hover"] .back-expr rt,
+#hitsuji-sentence[data-back-furigana="hover"] .back-example rt,
+#hitsuji-sentence[data-back-furigana="hover"] .note-body rt {
+  visibility: hidden;
+}
+
+#hitsuji-sentence[data-back-furigana="hover"] .back-expr ruby:hover rt,
+#hitsuji-sentence[data-back-furigana="hover"] .back-example ruby:hover rt,
+#hitsuji-sentence[data-back-furigana="hover"] .note-body ruby:hover rt {
+  visibility: visible;
+}
+
+#hitsuji-sentence[data-back-furigana="off"] .back-expr rt,
+#hitsuji-sentence[data-back-furigana="off"] .back-example rt,
+#hitsuji-sentence[data-back-furigana="off"] .note-body rt {
+  display: none;
+}
+
+/* =========================================================
+ * 正面可折叠提示按钮（Hint）
+ * ========================================================= */
+.hint-wrap {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.hint-toggle {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-family: var(--font-main);
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  user-select: none;
+}
+
+.hint-toggle:hover {
+  background: var(--bg-inset-hover);
+  color: var(--fg-color);
+}
+
+.hint-content {
+  display: none;
+  font-size: var(--hint-font-size);
+  color: var(--fg-muted);
+  background: var(--intro-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 16px;
+  line-height: 1.55;
+  max-width: min(680px, 100%);
+  word-break: break-word;
+}
+
+.hint-wrap.is-open .hint-content {
+  display: block;
+}
+
+/* 音频按钮 */
+.audio-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.audio-buttons:empty {
+  display: none;
+}
+
+.replay-button svg {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  opacity: 0.88;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.replay-button:hover svg {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.mobile .replay-button svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* =========================================================
+ * 补充例句区 & 模糊遮罩
+ * ========================================================= */
+.sentence-wrap {
+  margin-top: 4px;
+  max-width: 100%;
+  display: inline-block;
+  border-radius: 8px;
+  padding: 6px 14px;
+  overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+
+.sentence-wrap:empty,
+.sentence-wrap.is-empty {
+  display: none;
+}
+
+.front-example,
+.back-example {
+  font-size: var(--example-size);
+  line-height: 1.75;
+  color: var(--fg-muted);
+}
+
+.sentence-wrap.blur-active {
+  background-color: var(--blur-chip-bg);
+  cursor: pointer;
+}
+
+.sentence-wrap.blur-active .sentence-content {
+  filter: blur(var(--sentence-blur-radius, 7px));
+  opacity: 0.72;
+  user-select: none;
+}
+
+.sentence-wrap.blur-active.blur-animated .sentence-content {
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+@media (hover: hover) {
+  .sentence-wrap.blur-active:hover .sentence-content {
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+.sentence-wrap.blur-active.unblurred {
+  background-color: transparent;
+}
+
+.sentence-wrap.blur-active.unblurred .sentence-content {
+  filter: blur(0px);
+  opacity: 1;
+  user-select: text;
+}
+
+/* =========================================================
+ * 配图 & NSFW 模糊 & 灯箱放大（正反面通用）
+ * ========================================================= */
+.dh-image {
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.dh-image img {
+  max-height: 220px;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter 0.25s ease;
+}
+
+.dh-image img:hover,
+.note-body img:hover {
+  filter: brightness(var(--image-brightness));
+}
+
+.NSFW img, .nsfw img, .Nsfw img {
+  filter: blur(24px);
+  transition: filter 0.25s ease;
+}
+
+.NSFW:hover img, .nsfw:hover img, .Nsfw:hover img,
+.NSFW.unblurred img, .nsfw.unblurred img, .Nsfw.unblurred img {
+  filter: blur(0px);
+}
+
+#hitsuji-sentence[data-main-picture-position="left"] .def-header {
+  flex-direction: row-reverse;
+}
+
+.mobile .def-header { flex-direction: column; }
+.mobile .dh-image { max-width: 100%; }
+.mobile .dh-image img { max-height: 180px; }
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.82);
+  z-index: 1000;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.modal-bg.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.img-popup-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 92vw;
+  max-height: 88vh;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img-popup-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* =========================================================
+ * Note 笔记 / AI 回答区（分页栏 + AI 排版美化）
+ * ========================================================= */
+.main-def {
+  width: 100%;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-bar);
+  border-radius: 6px 10px 10px 6px;
+  font-family: var(--font-main);
+  font-size: var(--note-size);
+  line-height: 1.75;
+  text-align: left;
+  padding: 12px 24px 20px 24px;
+  margin: 12px auto 10px auto;
+  position: relative;
+}
+
+.mobile .main-def {
+  padding: 10px 14px 16px 14px;
+  margin-top: 10px;
+}
+
+/* 顶部翻页控制栏 */
+.dict-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+  color: var(--fg-subtle);
+  user-select: none;
+}
+
+.dict-toolbar.hidden,
+.dict-nav.hidden {
+  display: none;
+}
+
+.dict-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dict-counter {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--badge-fg);
+  flex-shrink: 0;
+}
+
+.dict-name {
+  color: var(--fg-color);
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.dict-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dict-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--fg-color);
+  border-radius: 6px;
+  width: 34px;
+  height: 28px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dict-btn:hover { background: var(--bg-inset-hover); }
+.dict-btn:active { transform: scale(0.95); }
+
+.mobile .dict-btn {
+  width: 40px;
+  height: 32px;
+  font-size: 18px;
+}
+
+/* Note 正文排版优化（专为 AI 回复与个人笔记设计） */
+.note-body {
+  width: 100%;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: break-word;
+  overflow-x: auto;
+}
+
+.note-body .dict-hidden,
+.note-body .hidden {
+  display: none !important;
+}
+
+/* 开场短引言（如 AI 顶部 1~2 句总述，柔和展示在第 1 页上方） */
+.note-intro {
+  background: var(--intro-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 9px 14px;
+  margin-bottom: 14px;
+  font-size: 0.92em;
+  color: var(--fg-muted);
+  line-height: 1.65;
+}
+
+.note-intro p:first-child { margin-top: 0; }
+.note-intro p:last-child { margin-bottom: 0; }
+
+.note-page > :first-child { margin-top: 0; }
+.note-page > :last-child { margin-bottom: 0; }
+
+.note-body p {
+  margin: 0.75em 0;
+}
+
+/* AI 句子条目与 👉 解析块：句内紧凑、句间清爽留白 */
+.note-body .note-spacer-collapsed {
+  display: none;
+}
+
+.note-body .note-entry {
+  font-size: 1.05em;
+  line-height: 1.85;
+  color: var(--fg-color);
+  margin: var(--note-entry-gap, 1.35em) 0 0 0;
+}
+
+.note-page > .note-entry:first-child,
+.note-intro + .note-entry {
+  margin-top: 0.15em;
+}
+
+.note-body .note-explain {
+  margin: 0.32em 0 0 0;
+  color: var(--fg-muted);
+  line-height: 1.75;
+}
+
+.note-body .note-explain + .note-explain {
+  margin-top: 0.75em;
+}
+
+.note-body .note-li-explain {
+  margin-top: 0.32em;
+  color: var(--fg-muted);
+  line-height: 1.75;
+}
+
+.note-body h1,
+.note-body h2,
+.note-body h3,
+.note-body h4 {
+  font-size: 1.06em;
+  font-weight: 700;
+  color: var(--fg-color);
+  margin: 0.9em 0 0.45em 0;
+  line-height: 1.45;
+}
+
+.note-body ul,
+.note-body ol {
+  margin: 0.4em 0 0.6em 0;
+  padding-inline-start: 1.45em;
+}
+
+.note-body li {
+  margin: 0.45em 0;
+}
+
+.note-body li > p {
+  margin: 0.3em 0;
+}
+
+.note-body li + li {
+  margin-top: 1.15em;
+}
+
+.note-body blockquote {
+  margin: 0.6em 0;
+  padding: 6px 14px;
+  border-left: 3px solid var(--badge-border);
+  background: var(--intro-bg);
+  border-radius: 0 6px 6px 0;
+  color: var(--fg-muted);
+}
+
+.note-body code {
+  background: var(--bg-inset);
+  padding: 0.1em 0.38em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.note-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.7em 0;
+  font-size: 0.94em;
+}
+
+.note-body th,
+.note-body td {
+  border: 1px solid var(--border-subtle);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.note-body th {
+  background: var(--bg-inset);
+  font-weight: 600;
+}
+
+.note-body img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 6px 0;
+}
+
+.note-body b,
+.note-body strong {
+  font-weight: 700;
+}
+
+.note-body em,
+.note-body i {
+  font-style: italic;
+  color: var(--fg-subtle);
+}
+
+/* 底部来源与标签（与 Hitsuji-JP 一致） */
+details.misc-details {
+  margin: 8px 0;
+  text-align: left;
+}
+
+details.misc-details summary {
+  user-select: none;
+  cursor: pointer;
+  color: var(--fg-subtle);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.misc-info {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 6px;
+}
+
+footer {
+  margin-top: auto;
+  width: min(var(--max-width), var(--viewport-width));
+  padding-top: 8px;
+}
+
+.mobile footer { width: calc(100% - 14px); }
+
+.tags-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tags {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--fg-subtle);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
