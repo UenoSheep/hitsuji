@@ -1,45 +1,48 @@
-<div align="center">
-
 # Hitsuji
 
-**Anki 日英双语学习卡片模板套件（`Hitsuji-JP` · `Hitsuji-EN` · `Hitsuji-JP-Sentence`）**
-
-![Anki](https://img.shields.io/badge/Anki-23.10%2B-2ea44f?style=flat)
-[![License](https://img.shields.io/badge/license-GPLv3-blue?style=flat)](LICENSE)
-[![Based on Lapis](https://img.shields.io/badge/based%20on-donkuri%2Flapis-6f42c1?style=flat)](https://github.com/donkuri/lapis)
-
-<p>
-  <a href="README.md">English</a> |
-  <strong>简体中文</strong>
+<p align="center">
+  <img src="https://img.shields.io/badge/Anki-23.10%2B-4a90e2?style=for-the-badge" alt="Anki 23.10+" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-2e6ce6?style=for-the-badge" alt="GPLv3 License" /></a>
+  <a href="https://github.com/donkuri/lapis"><img src="https://img.shields.io/badge/Based%20on-donkuri%2Flapis-6f42c1?style=for-the-badge" alt="Based on Lapis" /></a>
+  <a href="https://ankiweb.net/shared/info/712284107"><img src="https://img.shields.io/badge/Auto%20Audio-712284107-2ea44f?style=for-the-badge&logo=anki&logoColor=white" alt="Hitsuji Auto Audio 712284107" /></a>
 </p>
 
-<p>
-  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="下载 Hitsuji-JP-EN v2.0.0" />
-  </a>
+<p align="center">
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg"><img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="下载 Hitsuji-JP-EN v2.0.0" /></a>
   &nbsp;
-  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--Sentence.apkg-0969da?style=for-the-badge" alt="下载 Hitsuji-JP-Sentence" />
-  </a>
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg"><img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--Sentence.apkg-0969da?style=for-the-badge" alt="下载 Hitsuji-JP-Sentence" /></a>
 </p>
 
-</div>
+<p align="center">
+  <a href="README.md">English</a> ｜ <strong>简体中文</strong>
+</p>
 
----
+## 前言
 
-一个基于 [donkuri/lapis](https://github.com/donkuri/lapis) 深度定制的 [Anki](https://apps.ankiweb.net/) 日语 / 英语学习卡片模板套件，包含 **3 套独立笔记类型**：
+一套基于 [donkuri/lapis](https://github.com/donkuri/lapis) 定制的 Anki 日语 / 英语卡片模板，把单词挖卡和日常句子表达拆成 **3 套独立笔记类型**，装上就能直接用，也方便按自己的习惯微调：
 
-| 笔记类型 | 安装包（点击直下） | 适用场景 | 文档 |
+| 笔记类型 | 安装包 | 适合场景 | 详细文档 |
 | :--- | :--- | :--- | :--- |
-| **`Hitsuji-JP`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg) | 日语单词挖卡（20 字段，适配 Yomitan 单字段 `Sentence`） | [微调与字段说明书](docs/customization.md) |
+| **`Hitsuji-JP`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg) | 日语单词挖卡（20 字段，单字段 `Sentence`） | [微调与字段说明书](docs/customization.md) |
 | **`Hitsuji-EN`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg) | 英语单词挖卡（12 字段，自动提取 IPA 音标） | [微调与字段说明书](docs/customization.md) |
-| **`Hitsuji-JP-Sentence`** | [`Hitsuji-JP-Sentence.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg) | 日语句子 / 固定搭配 / 口语表达（10 字段，适配 AI 制卡） | [句子模板指南 & AI Prompt](docs/sentence-guide.md) |
+| **`Hitsuji-JP-Sentence`** | [`Hitsuji-JP-Sentence.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg) | 日语句子 / 固定搭配 / 口语表达（10 字段，AI 制卡友好） | [句子模板指南 & AI Prompt](docs/sentence-guide.md) |
 
-> **声明**：本项目是基于 [donkuri/lapis](https://github.com/donkuri/lapis) 的第三方衍生模板。使用中遇到任何问题或有改进建议，请直接在本仓库提交 [Issue](https://github.com/UenoSheep/hitsuji/issues)，请勿向原版 Lapis 仓库反馈。
+> [!NOTE]
+> 本项目是基于 [donkuri/lapis](https://github.com/donkuri/lapis) 的第三方衍生模板。使用中遇到问题或有改进建议，请直接在本仓库提交 [Issue](https://github.com/UenoSheep/hitsuji/issues)，不要去打扰原版 Lapis 仓库。
 
----
+## 目录
 
-## 预览
+- [前言](#前言)
+- [效果预览](#效果预览)
+- [功能亮点](#功能亮点)
+- [安装与配置](#安装与配置)
+- [配套插件 Hitsuji Auto Audio](#配套插件-hitsuji-auto-audio)
+- [更新与版本迁移](#更新与版本迁移)
+- [常见问题](#常见问题)
+- [仓库结构与致谢](#仓库结构与致谢)
+- [开源协议](#开源协议)
+
+## 效果预览
 
 ### 单词挖卡套件（`Hitsuji-JP` & `Hitsuji-EN`）
 
@@ -48,51 +51,47 @@
 | **正面**<br><img src="assets/jp-front.png" alt="Hitsuji-JP Front" /> | **正面**<br><img src="assets/en-front.png" alt="Hitsuji-EN Front" /> |
 | **背面**<br><img src="assets/jp-back.jpg" alt="Hitsuji-JP Back" /> | **背面**<br><img src="assets/en-back.jpg" alt="Hitsuji-EN Back" /> |
 
-### 日语句子 / 口语表达模板（`Hitsuji-JP-Sentence`）
+### 日语句子 / 口语表达（`Hitsuji-JP-Sentence`）
 
-| Hitsuji-JP-Sentence（日语句子 / 口语版） |
+| Hitsuji-JP-Sentence |
 | :---: |
 | **正面**<br><img src="assets/sentence-front.png" alt="Hitsuji-JP-Sentence Front" /> |
 | **背面**<br><img src="assets/sentence-back.png" alt="Hitsuji-JP-Sentence Back" /> |
 
----
+## 功能亮点
 
-## 核心特性 & 相对原版 Lapis 的主要改动
+### 单词挖卡（`Hitsuji-JP` & `Hitsuji-EN`）
 
-### 单词挖卡套件（`Hitsuji-JP` & `Hitsuji-EN`）
-- **日英双套独立模板**：与原版 `Lapis` 命名、内部 ID、CSS 选择器（`#hitsuji`）及全局变量完全隔离，可共存不冲突。
-- **例句模糊遮罩 & NSFW 防社死**：支持 `"on"`（默认全部模糊）/ `"nsfw"`（仅带 `NSFW` 标签模糊）/ `"off"` 三种模式；电脑端悬停看清、单击锁定，手机端轻点切换；打 `NSFW` 标签时配图同步重度模糊。
-- **自定义笔记自动分页**：在 `Glossary` 末尾追加个人笔记时自动拆分为独立页「自定义笔记」，支持 `< >` 按钮与键盘 `←` / `→` 方向键翻页，单独一行输入 `---`（或 `<hr>`）即可快速分多页。
-- **英语 IPA 自动提取（`Hitsuji-EN`）**：`IPA` 字段可留空，模板会自动从 OALD 10 / LDOCE5++ 等词典释义中提取国际音标并显示在词头上方。
-- **日语读音、声调与假名优化（`Hitsuji-JP`）**：自动从 `ExpressionFurigana`（支持 `<ruby>` 或 `音声[おんせい]` 格式）提取纯假名；支持 5 色声调绘制及例句假名悬停/常驻/关闭切换。
-- **双音频小胶囊区分（`词` / `句` · `Word` / `Sent`）**：`ExpressionAudio` 与 `SentenceAudio` 同时存在时，以不同配色的小胶囊按键并排显示，一眼分清单词发音与例句朗读；无音频字段自动隐藏。
-- **精简单字段 `Sentence` 架构（v2.0.0）**：移除早期 Yomichan 三段式兼容字段（`ClozePrefix` / `ClozeBody` / `ClozeSuffix`）及废弃的正面开关（`IsWordAndSentenceCard` / `IsClickCard`），全面适配现代 Yomitan；同时保留隐藏的 `Frequency` 与 `FreqSort` 便于词频留档与排序。
+- **日英完全独立**：拥有独立笔记类型 ID、CSS 选择器（`#hitsuji`）和 JS 变量，可以和原版 `Lapis` 同时安装不冲突。
+- **例句模糊与防社死遮罩**：支持 `"on"`（默认全模糊）/ `"nsfw"`（仅打 `NSFW` 标签时模糊）/ `"off"`。电脑悬停看清、单击锁定，手机轻点切换；`NSFW` 配图同步重度模糊。
+- **词典与个人笔记自动分页**：在 `Glossary` 末尾追加笔记会自动拆成独立页，用 `< >` 或键盘 `←` / `→` 翻页；单独一行写 `---` 还能继续分页。
+- **读音、声调与音标省心处理**：`Hitsuji-EN` 在 `IPA` 留空时自动从 OALD 10 / LDOCE5++ 提取音标；`Hitsuji-JP` 自动从 `ExpressionFurigana` 提取纯假名，支持 5 色声调绘制和例句假名悬停/常驻/隐藏。
+- **双音频小胶囊区分（`词` / `句` · `Word` / `Sent`）**：`ExpressionAudio` 与 `SentenceAudio` 并排时用不同配色的小胶囊展示，一眼分清单词和例句；空位自动隐藏。
+- **精简到现代单字段 `Sentence`（v2.0.0）**：移除了旧版 Yomichan 三段式字段（`ClozePrefix` / `ClozeBody` / `ClozeSuffix`）和废弃正面开关，保留隐藏的 `Frequency` / `FreqSort` 方便浏览器按词频排序。
 
-### 日语句子 / 口语表达模板（`Hitsuji-JP-Sentence`）
-- **10 字段极简录入**：`Meaning` / `Context` / `Hint` / `Expression` / `Note` / `Example` / `Audio` / `Picture` / `Mode` / `Source`，轻松手录或配合 AI 批量制卡。
-- **单卡双模式**：默认中→日（正面中文练说得出）；在 `Mode` 填 `jp` 或 `1` 即可切换为日→中（正面日语练看懂）。
-- **懒人直贴紧凑布局**：`Expression` 留空并把整段 AI 回答贴进 `Note`，背面自动切换为紧凑标题布局。
-- **AI 粘贴样式净化 & 自动分页**：自动清理从 ChatGPT / Gemini 复制带来的背景色与灰白文字色，自动转换 `Note` 区 `漢字[かな]` 振假名，并支持按 AI 编号小标题（`### 1. ...`）或 `---` 自动分页。
-- **提示折叠与配图灯箱**：正面 `Hint` 默认折叠为点击按钮防剧透；`Picture` 正反面均展示，支持点击放大灯箱与 `NSFW` 模糊。
+### 日语句子 / 口语表达（`Hitsuji-JP-Sentence`）
 
----
+- **10 字段极简录入**：`Meaning` / `Context` / `Hint` / `Expression` / `Note` / `Example` / `Audio` / `Picture` / `Mode` / `Source`，手打或配合 AI 制卡都很顺手。
+- **单卡双模式**：默认中→日（正面中文练说得出）；`Mode` 填 `jp` 或 `1` 切成日→中（正面日语练看懂）。
+- **AI 粘贴样式净化 & 自动分页**：`Expression` 留空、整段 AI 回答贴进 `Note` 自动切为紧凑布局；自动清理 ChatGPT / Gemini 复制带来的背景色与灰白字色，转换 `漢字[かな]` 振假名，并按 `### 1. ...` 或 `---` 自动分页。
+- **提示折叠与灯箱放大**：正面 `Hint` 默认折叠防剧透；`Picture` 正反面都显示，点击放大灯箱并支持 `NSFW` 模糊。
 
-## 安装与使用
+## 安装与配置
 
-### 1. 下载并导入模板
-1. 前往本仓库的 [Releases](https://github.com/UenoSheep/hitsuji/releases) 页面，按需下载安装包：
-   - **`Hitsuji-JP-EN.apkg`** — 安装 `Hitsuji-JP` 与 `Hitsuji-EN`
-   - **`Hitsuji-JP-Sentence.apkg`** — 安装 `Hitsuji-JP-Sentence`（含 3 张典型演示卡）
-2. 在电脑版 Anki（建议 **23.10+** 版本）中双击或点击 `文件 -> 导入` 即可。
-3. 导入后的演示牌组可直接删除，笔记类型会自动保留。
+> [!IMPORTANT]
+> 建议使用电脑版 **Anki 23.10+**。导入后附带的演示牌组可以直接删除，笔记类型会保留下来。
 
-### 2. Yomitan 字段映射速查（`Hitsuji-JP` & `Hitsuji-EN`）
+1. 从上方按钮或 [Releases](https://github.com/UenoSheep/hitsuji/releases) 下载需要的安装包：`Hitsuji-JP-EN.apkg` 或 `Hitsuji-JP-Sentence.apkg`。
+2. 双击 `.apkg` 文件（或在 Anki 点 `文件 → 导入`）完成安装。
+3. 在 Yomitan 中按下方表格配置字段映射即可开始挖卡。
+
+### Yomitan 字段映射速查
 
 #### 日语挖卡（`Hitsuji-JP`）
 
-| 字段名 (Field) | Yomitan 映射值 | 说明 |
+| 字段名 | Yomitan 映射值 | 说明 |
 | :--- | :--- | :--- |
-| `Expression` | `{expression}` | 单词本体（核心必填） |
+| `Expression` | `{expression}` | 单词本体（必填） |
 | `ExpressionFurigana` | `{furigana}` 或 `{furigana-plain}` | 带假名单词，自动提取纯假名 |
 | `ExpressionReading` | `{reading}` | 纯假名读音（留空则自动提取） |
 | `ExpressionAudio` | `{audio}` | 单词发音 |
@@ -102,49 +101,80 @@
 
 #### 英语挖卡（`Hitsuji-EN`）
 
-| 字段名 (Field) | Yomitan 映射值 | 说明 |
+| 字段名 | Yomitan 映射值 | 说明 |
 | :--- | :--- | :--- |
-| `Expression` | `{expression}` | 英文单词/词组（核心必填） |
-| `IPA` | 留空（自动提取）或 `{pitch-accents}` | 国际音标，留空自动从 OALD/LDOCE 提取 |
+| `Expression` | `{expression}` | 英文单词/词组（必填） |
+| `IPA` | *留空（自动提取）* 或 `{pitch-accents}` | 留空自动从 OALD / LDOCE 提取音标 |
 | `ExpressionAudio` | `{audio}` | 单词发音 |
 | `Sentence` | `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}` | 完整例句，加粗词自动高亮 |
 | `Glossary` | `{glossary}` | 词典释义与自定义笔记 |
 
-> - `Hitsuji-JP` / `Hitsuji-EN` 完整字段说明（20 / 12 字段）、音频胶囊与 CSS 参数微调：[**微调与字段说明书**](docs/customization.md)
-> - `Hitsuji-JP-Sentence` 10 字段用法、CSS 开关与专属 AI 制卡 Prompt：[**句子模板指南 & AI Prompt**](docs/sentence-guide.md)
+> [!TIP]
+> 完整字段与 CSS 参数微调见 [微调与字段说明书](docs/customization.md)；句子模板用法与配套 AI 制卡 Prompt 见 [句子模板指南 & AI Prompt](docs/sentence-guide.md)。
 
----
+## 配套插件 Hitsuji Auto Audio
 
-## 配套插件：Hitsuji Auto Audio（自动语音朗读）
+如果例句或手打卡片没有声音，可以搭配我的独立插件 **Hitsuji Auto Audio**（免费免 Key 的 **Edge TTS**、本地离线日语 **VOICEVOX**、Google TTS 备用、以及自定义 HTTP / GPT-SoVITS 接口）：
 
-可搭配独立的 Anki 插件 **Hitsuji Auto Audio**（支持 Edge TTS / 本地 VOICEVOX / Google TTS / 自定义 HTTP 与 GPT-SoVITS）为漏掉发音的卡片或例句自动补全朗读音频。
+- **AnkiWeb 在线安装**：`工具 → 插件 → 获取插件...`，输入代码 **`712284107`**（[插件主页](https://ankiweb.net/shared/info/712284107)）
+- **GitHub 源码与说明**：[UenoSheep/hitsuji-auto-audio](https://github.com/UenoSheep/hitsuji-auto-audio)
 
-### 推荐规则配置
+装好插件后打开 **`工具 → Hitsuji Auto Audio 设置... → 模板规则`**，点击右下角 **「一键添加预设」** 即可自动导入下方全部规则：
 
-| 笔记类型 | 来源字段 | 目标音频字段 | 用途说明 |
+| 笔记类型 | 来源字段 | 目标音频字段 | 引擎 / 声线 |
 | :--- | :--- | :--- | :--- |
-| **`Hitsuji-JP`** | `Expression` | `ExpressionAudio` | 为漏掉单词发音的卡片兜底补音 |
-| **`Hitsuji-JP`** | `Sentence` | `SentenceAudio` | 为例句生成整句朗读音频 |
-| **`Hitsuji-EN`** | `Expression` | `ExpressionAudio` | 为漏掉单词发音的卡片兜底补音 |
-| **`Hitsuji-EN`** | `Sentence` | `SentenceAudio` | 为例句生成整句朗读音频 |
+| **`Hitsuji-JP-Sentence`** | `Expression` | `Audio` | *（继承默认）* |
+| **`Hitsuji-JP`** | `Expression` | `ExpressionAudio` | *（继承默认）* |
+| **`Hitsuji-JP`** | `SentenceFurigana \| Sentence` | `SentenceAudio` | *（继承默认）* |
+| **`Hitsuji-EN`** | `Expression` | `ExpressionAudio` | `edge` / `en-US-AriaNeural` |
+| **`Hitsuji-EN`** | `Sentence` | `SentenceAudio` | `edge` / `en-US-AriaNeural` |
 
-- **默认保守模式（不覆盖已有发音）**：插件会自动跳过目标字段已包含 `[sound:...]` 的卡片，保护你原有的 Yomitan 词典发音。
-- **双键清晰区分**：当卡片同时拥有 `ExpressionAudio` 与 `SentenceAudio` 时，顶部会并排显示 **`词` / `句`**（英文版 **`Word` / `Sent`**）两种配色的紧凑小胶囊播放键。
+默认开启**保守模式**，不会覆盖 Yomitan 已抓到的 `[sound:...]` 词典原声；`Hitsuji-EN` 会自动锁定 Edge 美音，哪怕全局用着日语 VOICEVOX 也不会读偏。
 
----
+## 更新与版本迁移
 
-## 更新模板 & v2.0.0 升级说明（Breaking Change）
+> [!IMPORTANT]
+> **v2.0.0 破坏性变更（Breaking Change）**：`Hitsuji-JP` / `Hitsuji-EN` 移除了早期 Yomichan 三段式字段（`ClozePrefix` / `ClozeBody` / `ClozeSuffix`）和废弃开关（`IsWordAndSentenceCard` / `IsClickCard`），并启用了**全新的独立笔记类型 ID**。
+> - **正在用 v1 旧模板的老用户**：可先在 Anki 中将旧模板改名封存（如 `Hitsuji-JP-Legacy` / `Hitsuji-EN-Legacy`），再导入 `v2.0.0` 安装包实现新旧共存、零数据风险。
+> - **仍需三段式旧字段的用户**：可参考 [Releases 中的 `v1.0.1-legacy`](https://github.com/UenoSheep/hitsuji/releases/tag/v1.0.1-legacy)（该分支已冻结归档，不再继续更新）。
 
-> **重要说明（v2.0.0）**：`Hitsuji-JP` / `Hitsuji-EN` 自 `v2.0.0` 起移除了三段式旧字段（`ClozePrefix` / `ClozeBody` / `ClozeSuffix`）以及废弃的 `IsWordAndSentenceCard` / `IsClickCard`，并启用了**全新的独立笔记类型 ID**。
-> - **正在使用 v1 旧模板的老用户**：可先在 Anki 中将原有模板改名封存（例如改为 `Hitsuji-JP-Legacy` / `Hitsuji-EN-Legacy`），再导入 `v2.0.0` 的 `Hitsuji-JP-EN.apkg` 与旧模板安全共存、互不冲突且不丢失老卡数据。
-> - **仍需三段式旧字段的用户**：请前往 Releases 下载最终归档版 **`Hitsuji-JP-EN-v1.0.1-legacy.apkg`**（已同步修复自定义笔记分页问题，该分支冻结归档不再继续更新）。
+> [!TIP]
+> 同世代后续 `.apkg` 更新时，在 Anki 导入界面勾选「更新笔记类型」即可原地升级。更新前记得先备份你在 `样式 (Styling)` 顶部 `:root` 自定义过的参数。
 
-导入同世代的后续 `.apkg` 更新包时，在 Anki 导入界面勾选 **「更新笔记类型」** 即可原地升级且不产生重复模板。  
-> **提示**：原地更新前请先备份你在 `样式 (Styling)` 顶部 `:root` 中自定义过的参数（如字体、字号、配色等），更新会将其恢复为默认值。
+## 常见问题
 
----
+<details>
+<summary>导入后生成的演示牌组可以删吗？</summary>
 
-## 仓库目录结构
+可以。演示牌组只是方便你看效果，删掉里面的卡片不会影响已经安装好的笔记类型。
+
+</details>
+
+<details>
+<summary>会和原版 Lapis 模板冲突吗？</summary>
+
+不会。`Hitsuji` 系列使用独立的笔记类型 ID、CSS 选择器（`#hitsuji`）和 JS 全局变量，可以与原版 `Lapis` 和平共存。
+
+</details>
+
+<details>
+<summary>我以前用 Yomichan 做的三段式旧卡怎么办？</summary>
+
+最稳妥的做法是把旧模板改名封存（如 `Hitsuji-JP-Legacy`），老卡留在旧模板里继续复习，新挖的卡用新版 `Hitsuji-JP`（v2.0.0 单字段 `Sentence`）。如果你想把老卡彻底迁入新版，也可以先用脚本把 `ClozePrefix + <b>ClozeBody</b> + ClozeSuffix` 合并写进 `Sentence` 再切换笔记类型。
+
+</details>
+
+<details>
+<summary>为什么原地更新后我调过的字体或配色变回默认了？</summary>
+
+Anki 原地更新笔记类型时会用安装包里的 `Styling` 覆盖本地样式。更新前把 `样式 (Styling)` 顶部 `:root { ... }` 里的自定义数值复制留个底，更新完贴回去即可。
+
+</details>
+
+## 仓库结构与致谢
+
+<details>
+<summary>展开查看仓库目录结构</summary>
 
 ```text
 hitsuji/
@@ -160,26 +190,14 @@ hitsuji/
 │   └── sentence-guide.md        # 中文使用指南与 AI Prompt（句子模板）
 └── src/
     ├── hitsuji-jp/              # 日语版 Hitsuji-JP 模板源码
-    │   ├── front.html
-    │   ├── back.html
-    │   └── styling.css
     ├── hitsuji-en/              # 英语版 Hitsuji-EN 模板源码
-    │   ├── front.html
-    │   ├── back.html
-    │   └── styling.css
     └── hitsuji-jp-sentence/     # 日语句子版 Hitsuji-JP-Sentence 模板源码
-        ├── front.html
-        ├── back.html
-        └── styling.css
 ```
 
----
+</details>
 
-## 致谢
-
-- 原版模板：[donkuri/lapis](https://github.com/donkuri/lapis) — 感谢 Ruri、kuri、itokatsu 及所有原项目贡献者打造的优秀 Anki 模板基础。
-
----
+- 原版模板：[donkuri/lapis](https://github.com/donkuri/lapis) — 感谢 Ruri、kuri、itokatsu 及所有原项目贡献者打造的优秀基础。
+- 配套自动配音插件：[UenoSheep/hitsuji-auto-audio](https://github.com/UenoSheep/hitsuji-auto-audio)（AnkiWeb：`712284107`）。
 
 ## 开源协议
 
