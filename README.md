@@ -1,4 +1,4 @@
-# Hitsuji
+# <h1 align="center">Hitsuji</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Anki-23.10%2B-4a90e2?style=for-the-badge" alt="Anki 23.10+" />
