@@ -14,8 +14,8 @@
 </p>
 
 <p>
-  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="Download Hitsuji-JP-EN" />
+  <a href="https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-Hitsuji--JP--EN.apkg-2ea44f?style=for-the-badge" alt="Download Hitsuji-JP-EN v2.0.0" />
   </a>
   &nbsp;
   <a href="https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg">
@@ -31,8 +31,8 @@
 
 | Note Type | Package (Direct Download) | Best For | Guide |
 | :--- | :--- | :--- | :--- |
-| **`Hitsuji-JP`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg) | Japanese vocabulary mining (25 fields, Yomitan-ready) | [Customization & Fields](docs/customization.en.md) |
-| **`Hitsuji-EN`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.0.0/Hitsuji-JP-EN.apkg) | English vocabulary mining (15 fields, auto IPA extraction) | [Customization & Fields](docs/customization.en.md) |
+| **`Hitsuji-JP`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg) | Japanese vocabulary mining (20 fields, Yomitan single-field `Sentence`) | [Customization & Fields](docs/customization.en.md) |
+| **`Hitsuji-EN`** | [`Hitsuji-JP-EN.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v2.0.0/Hitsuji-JP-EN.apkg) | English vocabulary mining (12 fields, auto IPA extraction) | [Customization & Fields](docs/customization.en.md) |
 | **`Hitsuji-JP-Sentence`** | [`Hitsuji-JP-Sentence.apkg`](https://github.com/UenoSheep/hitsuji/releases/download/v1.1.0/Hitsuji-JP-Sentence.apkg) | Japanese sentences, collocations & spoken expressions (10 fields, AI-note friendly) | [Sentence Guide & AI Prompt](docs/sentence-guide.en.md) |
 
 > **Notice**: This is a third-party derivative of [donkuri/lapis](https://github.com/donkuri/lapis). If you encounter any issues or have suggestions, please open an [Issue](https://github.com/UenoSheep/hitsuji/issues) in this repository rather than reporting them to the original Lapis repository.
@@ -65,7 +65,8 @@
 - **Auto-Paginated Custom Notes**: Notes appended at the end of `Glossary` automatically split into a dedicated custom note page, navigable via `< >` or `←` / `→`. Put `---` (or `<hr>`) on its own line to split into multiple pages.
 - **Auto IPA Extraction (`Hitsuji-EN`)**: Leave `IPA` empty and the template automatically extracts phonetic transcriptions from OALD 10 / LDOCE5++ entries.
 - **Enhanced Furigana & Pitch Accent (`Hitsuji-JP`)**: Extracts clean kana from `ExpressionFurigana` (`<ruby>` or `音声[おんせい]`); supports 5-color pitch accent rendering and `hover` / `always` / `off` sentence furigana modes.
-- **Lossless Legacy Migration**: Built-in `ClozePrefix` / `ClozeBody` / `ClozeSuffix` fallback fields automatically assemble highlighted sentences when `Sentence` is empty.
+- **Dual Audio Pill Distinction (`词` / `句` · `Word` / `Sent`)**: When both `ExpressionAudio` and `SentenceAudio` are populated, they render side by side as color-differentiated compact pill buttons; empty audio slots hide automatically.
+- **Streamlined Single-Field `Sentence` Architecture (v2.0.0)**: Drops legacy 3-part Yomichan cloze fields (`ClozePrefix` / `ClozeBody` / `ClozeSuffix`) and obsolete Lapis front switches (`IsWordAndSentenceCard` / `IsClickCard`) in favor of modern Yomitan single-field `Sentence`, while retaining hidden `Frequency` and `FreqSort` fields for frequency storage and browser sorting.
 
 ### Sentence & Expression Template (`Hitsuji-JP-Sentence`)
 - **Minimal 10-Field Design**: `Meaning`, `Context`, `Hint`, `Expression`, `Note`, `Example`, `Audio`, `Picture`, `Mode`, `Source` — fast manual or AI-assisted card creation.
@@ -109,14 +110,36 @@
 | `Sentence` | `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}` | Example sentence; `<b>` words are highlighted automatically |
 | `Glossary` | `{glossary}` | Dictionary definitions & custom notes |
 
-> - Full field reference & CSS customization for `Hitsuji-JP` / `Hitsuji-EN`: [**Customization & Field Reference Guide**](docs/customization.en.md)
+> - Full field reference (20 / 12 fields), audio pill styling & CSS customization for `Hitsuji-JP` / `Hitsuji-EN`: [**Customization & Field Reference Guide**](docs/customization.en.md)
 > - Complete guide, 10-field reference & AI card prompt for `Hitsuji-JP-Sentence`: [**Hitsuji-JP-Sentence Guide**](docs/sentence-guide.en.md)
 
 ---
 
-## Updating
+## Companion Plugin: Hitsuji Auto Audio
 
-When importing a newer `.apkg`, enable **"Update note types"** in Anki's import dialog to upgrade in place without creating duplicates.  
+Pair these templates with the standalone **Hitsuji Auto Audio** add-on (supports Edge TTS, local VOICEVOX, Google TTS, and custom HTTP / GPT-SoVITS endpoints) to automatically generate missing word or sentence audio.
+
+### Recommended Rules
+
+| Note Type | Source Field | Target Audio Field | Purpose |
+| :--- | :--- | :--- | :--- |
+| **`Hitsuji-JP`** | `Expression` | `ExpressionAudio` | Fallback TTS for cards missing word audio |
+| **`Hitsuji-JP`** | `Sentence` | `SentenceAudio` | Full-sentence TTS playback |
+| **`Hitsuji-EN`** | `Expression` | `ExpressionAudio` | Fallback TTS for cards missing word audio |
+| **`Hitsuji-EN`** | `Sentence` | `SentenceAudio` | Full-sentence TTS playback |
+
+- **Conservative Mode (default)**: Automatically skips target fields that already contain `[sound:...]`, so existing Yomitan dictionary audio is never overwritten.
+- **Clear Pill Separation**: When both word and sentence audio exist, the header displays color-coded **`Word` / `Sent`** pills (**`词` / `句`** in `Hitsuji-JP`).
+
+---
+
+## Updating & v2.0.0 Upgrade Notice (Breaking Change)
+
+> **Important (`v2.0.0`)**: Starting with `v2.0.0`, `Hitsuji-JP` and `Hitsuji-EN` remove the legacy 3-part cloze fields (`ClozePrefix` / `ClozeBody` / `ClozeSuffix`) and obsolete flags (`IsWordAndSentenceCard` / `IsClickCard`), and use **new isolated Note Type IDs**.
+> - **Existing v1 users**: Rename your existing note types (e.g. `Hitsuji-JP-Legacy` / `Hitsuji-EN-Legacy`) before importing `v2.0.0` `Hitsuji-JP-EN.apkg`. Both versions will coexist cleanly without touching old cards.
+> - **Legacy 3-part cloze users**: Download the frozen final archive **`Hitsuji-JP-EN-v1.0.1-legacy.apkg`** from Releases (includes the custom-note pagination fix; no further feature updates planned).
+
+For future updates within the same major version, enable **"Update note types"** in Anki's import dialog to upgrade in place without creating duplicates.  
 > **Tip**: Back up any custom CSS variables you edited at the top of `Styling` before updating, as importing resets default styles.
 
 ---

@@ -10,7 +10,7 @@
           <span id="raw-pitch-cat" style="display:none">{{PitchCategories}}</span>
           <span id="pitch-tags">{{PitchPosition}}</span>
           <span class="meta-divider" id="meta-divider"></span>
-          <span class="audio-buttons" id="audio-buttons">{{ExpressionAudio}}<span class="fushi-sentence-audio">{{SentenceAudio}}</span></span>
+          <span class="audio-buttons" id="audio-buttons">{{#ExpressionAudio}}<span class="audio-slot audio-word" title="单词发音">{{ExpressionAudio}}</span>{{/ExpressionAudio}}{{#SentenceAudio}}<span class="audio-slot audio-sentence fushi-sentence-audio" title="例句朗读">{{SentenceAudio}}</span>{{/SentenceAudio}}</span>
         </div>
 
         <div class="vocab" id="vocab-word">{{Expression}}</div>
@@ -18,7 +18,7 @@
         <div class="sentence-wrap blur-active" id="back-sentence-wrap" title="悬停预览 / 点击切换遮罩">
           <div class="sentence-content back-sentence">
             {{#SentenceFurigana}}{{furigana:SentenceFurigana}}{{/SentenceFurigana}}
-            {{^SentenceFurigana}}{{#Sentence}}{{furigana:Sentence}}{{/Sentence}}{{^Sentence}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/Sentence}}{{/SentenceFurigana}}
+            {{^SentenceFurigana}}{{#Sentence}}{{furigana:Sentence}}{{/Sentence}}{{/SentenceFurigana}}
           </div>
         </div>
       </div>
@@ -247,13 +247,16 @@
           pushUserNoteEntries(preBlock, src, []);
         }
 
-        // 按顺序分组：
+        // 按顺序分组（单遍同步判定每个 <li> 是否为用户笔记）：
         // - 每个 <li> 开启新页；
-        // - 非 <li> 兄弟节点（如编辑器产生的平级 <ul>）：
-        //   若前一个是真实词典 <li data-dictionary>，说明该 <ul> 是编辑器退格/回车拆出来的独立条目（如 JMdict），单开新页；
-        //   若前一个是无 data-dictionary 的用户笔记 <li>，则归属到该用户笔记同一页。
+        // - 紧跟其后的非 <li> 兄弟节点（如编辑器粘贴产生的平级 <ul>/<div>/<p>）：
+        //   若前一个 <li> 是用户笔记（包含克隆了 JMdict 等 data-dictionary 的用户笔记），归属到同一页；
+        //   若前一个 <li> 是真实词典（如小学馆/大辞林），说明该 <ul> 是编辑器退格拆出的独立条目，单开新页。
         const groups = [];
+        const structuredDicts = new Set();
+        const seenDictCounts = new Map();
         let currentGroup = null;
+
         for (const node of Array.from(listEl.childNodes)) {
           if (node.nodeType === 1 && (node.tagName === "STYLE" || node.tagName === "SCRIPT")) continue;
           if (node.nodeType === 3) {
@@ -262,28 +265,32 @@
             span.className = "ol-loose-node";
             node.parentNode.insertBefore(span, node);
             span.appendChild(node);
-            if (currentGroup && !(currentGroup.li && currentGroup.li.getAttribute("data-dictionary"))) {
+            if (currentGroup && currentGroup.isUserNote) {
               currentGroup.nodes.push(span);
             } else {
-              currentGroup = { li: null, nodes: [span] };
+              currentGroup = { li: null, nodes: [span], isUserNote: true, rawDict: "" };
               groups.push(currentGroup);
             }
             continue;
           }
           if (node.nodeType !== 1) continue;
           if (node.tagName === "LI") {
-            currentGroup = { li: node, nodes: [node] };
+            const rawDict = (node.getAttribute("data-dictionary") || "").trim();
+            const isStruct = hasStructuredMarkup(node);
+            const userNote = isUserNoteLi(node, rawDict, isStruct, seenDictCounts, structuredDicts, false);
+            if (rawDict && isStruct) structuredDicts.add(rawDict);
+            if (rawDict) seenDictCounts.set(rawDict, (seenDictCounts.get(rawDict) || 0) + 1);
+            const isClonedPlain = Boolean(rawDict && !isStruct && seenDictCounts.get(rawDict) > 1);
+            currentGroup = { li: node, nodes: [node], isUserNote: userNote, isClonedPlain, rawDict };
             groups.push(currentGroup);
-          } else if (currentGroup && !(currentGroup.li && currentGroup.li.getAttribute("data-dictionary"))) {
+          } else if (currentGroup && (currentGroup.isUserNote || currentGroup.isClonedPlain)) {
+            currentGroup.isUserNote = true;
             currentGroup.nodes.push(node);
           } else {
-            currentGroup = { li: null, nodes: [node], detachedList: node.tagName === "UL" };
+            currentGroup = { li: null, nodes: [node], isUserNote: true, isClonedPlain: false, rawDict: "", detachedList: node.tagName === "UL" };
             groups.push(currentGroup);
           }
         }
-
-        const structuredDicts = new Set();
-        const seenDictCounts = new Map();
 
         if (groups.length > 0) {
           allHideables.push(listEl);
@@ -295,12 +302,8 @@
             grp.nodes.forEach(n => allHideables.push(n));
 
             const li = grp.li;
-            const rawDict = li ? (li.getAttribute("data-dictionary") || "").trim() : "";
-            const isStruct = li ? hasStructuredMarkup(li) : false;
-            const isUserNote = isUserNoteLi(li, rawDict, isStruct, seenDictCounts, structuredDicts, grp.nodes.length > 1);
-
-            if (rawDict && isStruct) structuredDicts.add(rawDict);
-            if (rawDict) seenDictCounts.set(rawDict, (seenDictCounts.get(rawDict) || 0) + 1);
+            const rawDict = grp.rawDict || "";
+            const isUserNote = grp.isUserNote;
 
             if (isUserNote && li) {
               li.removeAttribute("data-dictionary");

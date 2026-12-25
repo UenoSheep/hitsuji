@@ -117,6 +117,14 @@
   --kifuku: var(--dark-mode-kifuku);
   --image-brightness: var(--dark-mode-image-brightness);
   --blur-chip-bg: rgba(255, 255, 255, 0.04);
+  --audio-word-bg: rgba(255, 255, 255, 0.08);
+  --audio-word-bg-hover: rgba(255, 255, 255, 0.15);
+  --audio-word-border: rgba(255, 255, 255, 0.14);
+  --audio-word-fg: rgba(236, 238, 242, 0.90);
+  --audio-sentence-bg: rgba(56, 189, 248, 0.14);
+  --audio-sentence-bg-hover: rgba(56, 189, 248, 0.24);
+  --audio-sentence-border: rgba(125, 211, 252, 0.32);
+  --audio-sentence-fg: #7dd3fc;
 
   /* 日语词典暗色变量兼容（明镜 / 旺文社古语 / 三省堂古语） */
   --meikyo-white: #000000;
@@ -182,6 +190,14 @@
   --kifuku: var(--light-mode-kifuku);
   --image-brightness: var(--light-mode-image-brightness);
   --blur-chip-bg: rgba(0, 0, 0, 0.035);
+  --audio-word-bg: rgba(15, 23, 42, 0.055);
+  --audio-word-bg-hover: rgba(15, 23, 42, 0.11);
+  --audio-word-border: rgba(15, 23, 42, 0.12);
+  --audio-word-fg: #334155;
+  --audio-sentence-bg: rgba(2, 132, 199, 0.10);
+  --audio-sentence-bg-hover: rgba(2, 132, 199, 0.18);
+  --audio-sentence-border: rgba(2, 132, 199, 0.28);
+  --audio-sentence-fg: #0369a1;
 
   --daijisen-black: #ffffff;
   --daijisen-white: #000000;
@@ -370,16 +386,24 @@ a { color: #3b82f6 !important; }
   word-break: break-word;
 }
 
-/* 音频按钮 */
+/* 音频按钮（紧凑小胶囊区分词音 / 句音） */
 .audio-buttons {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   vertical-align: middle;
 }
 
-.audio-buttons:empty {
+.audio-buttons:empty,
+.audio-slot:empty {
   display: none;
+}
+
+.audio-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .replay-button svg {
@@ -398,6 +422,93 @@ a { color: #3b82f6 !important; }
 .mobile .replay-button svg {
   width: 26px;
   height: 26px;
+}
+
+.audio-slot .replay-button,
+.audio-slot .replaybutton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--audio-word-border);
+  background-color: var(--audio-word-bg);
+  color: var(--audio-word-fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.audio-slot .replay-button:hover,
+.audio-slot .replaybutton:hover {
+  background-color: var(--audio-word-bg-hover);
+  transform: translateY(-0.5px);
+}
+
+.audio-sentence .replay-button,
+.audio-sentence .replaybutton {
+  background-color: var(--audio-sentence-bg);
+  border-color: var(--audio-sentence-border);
+  color: var(--audio-sentence-fg);
+}
+
+.audio-sentence .replay-button:hover,
+.audio-sentence .replaybutton:hover {
+  background-color: var(--audio-sentence-bg-hover);
+}
+
+.audio-slot .replay-button svg,
+.audio-slot .replaybutton svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
+  opacity: 0.92;
+}
+
+.audio-slot .replay-button:hover svg,
+.audio-slot .replaybutton:hover svg {
+  opacity: 1;
+  transform: none;
+}
+
+.audio-slot .replay-button svg circle,
+.audio-slot .replaybutton svg circle {
+  fill: transparent;
+  stroke: none;
+}
+
+.audio-slot .replay-button svg path,
+.audio-slot .replaybutton svg path {
+  fill: currentColor;
+}
+
+.audio-word .replay-button::after,
+.audio-word .replaybutton::after {
+  content: "词";
+}
+
+.audio-sentence .replay-button::after,
+.audio-sentence .replaybutton::after {
+  content: "句";
+}
+
+.mobile .audio-slot .replay-button,
+.mobile .audio-slot .replaybutton {
+  height: 26px;
+  padding: 0 10px 0 7px;
+  font-size: 12.5px;
+}
+
+.mobile .audio-slot .replay-button svg,
+.mobile .audio-slot .replaybutton svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* =========================================================

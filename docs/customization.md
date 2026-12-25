@@ -118,20 +118,43 @@
 
 ---
 
-## 5. 自定义笔记分页 & 旧模板迁移
+## 5. 自定义笔记分页、音频胶囊微调 & 配套插件
 
-- **自定义笔记自动分页**：在 `Glossary` 末尾回车添加笔记，会自动拆分为独立页「自定义笔记」（支持 `< >` 和 `←` / `→` 切换）。需要多页笔记时，在笔记中单独一行输入 `---`（或插入 `<hr>` 分割线）即可一键分页。
-- **旧模板迁移（例如 `日本語::Yomichan-単語` → `Hitsuji-JP`）**：
-  - `expression` → `Expression`
-  - `furigana` → `ExpressionFurigana`
-  - `audio` → `ExpressionAudio`
-  - `glossary-brief` → `Glossary`
-  - `pitch-accents` → `PitchPosition`
-  - `cloze-prefix / body / suffix` → `ClozePrefix / ClozeBody / ClozeSuffix`（其余选「无」）
+- **自定义笔记自动分页**：在 `Glossary` 末尾回车添加笔记，会自动拆分为独立页「自定义笔记」（支持 `< >` 和 `←` / `→` 切换）；已内置单遍判定修复，覆盖旧 `JMdict` 项粘贴带子列表的长笔记也不会被错误拆页。需要多页笔记时，在笔记中单独一行输入 `---`（或插入 `<hr>` 分割线）即可一键分页。
+- **单字段 `Sentence` 与旧版归档**：`v2.0.0` 起已移除旧 Yomichan 三段式字段（`ClozePrefix` / `ClozeBody` / `ClozeSuffix`）并启用独立新模板 ID。新制卡直接在 Yomitan 将 `Sentence` 映射为 `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}` 即可；仍在用三段式旧卡的用户可将旧模板改名封存，或下载最终归档版 **`Hitsuji-JP-EN-v1.0.1-legacy.apkg`**。
+
+### 音频小胶囊配色微调（`词` / `句` · `Word` / `Sent`）
+
+当 `ExpressionAudio` 和 `SentenceAudio` 同时有内容时，顶部会并排显示紧凑小胶囊按键（`Hitsuji-JP` 为 `词` / `句`，`Hitsuji-EN` 为 `Word` / `Sent`）。如需自定义配色，可在「样式」的 `.card.nightMode`（暗色）或 `.card:not(.nightMode)`（浅色）下调整：
+
+```css
+/* 单词发音胶囊 */
+--audio-word-bg: rgba(255, 255, 255, 0.08);
+--audio-word-bg-hover: rgba(255, 255, 255, 0.15);
+--audio-word-border: rgba(255, 255, 255, 0.14);
+--audio-word-fg: rgba(236, 238, 242, 0.90);
+
+/* 例句朗读胶囊 */
+--audio-sentence-bg: rgba(56, 189, 248, 0.14);
+--audio-sentence-bg-hover: rgba(56, 189, 248, 0.24);
+--audio-sentence-border: rgba(125, 211, 252, 0.32);
+--audio-sentence-fg: #7dd3fc;
+```
+
+### 搭配 Hitsuji Auto Audio 插件推荐规则
+
+| 笔记类型 | 来源字段 | 目标音频字段 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `Hitsuji-JP` | `Expression` | `ExpressionAudio` | 漏掉单词发音时自动兜底补音 |
+| `Hitsuji-JP` | `Sentence` | `SentenceAudio` | 为例句生成整句朗读音频 |
+| `Hitsuji-EN` | `Expression` | `ExpressionAudio` | 漏掉单词发音时自动兜底补音 |
+| `Hitsuji-EN` | `Sentence` | `SentenceAudio` | 为例句生成整句朗读音频 |
+
+> 开启插件默认的**保守模式**时，已有 `[sound:...]`（如 Yomitan 词典原声）的字段会被自动跳过，不会覆盖。
 
 ---
 
-## 6. 全部字段含义与用法速查表
+## 6. 全部字段含义与用法速查表（`Hitsuji-JP` 20 字段 / `Hitsuji-EN` 12 字段）
 
 ### 一、单词、读音 / 音标与发音
 
@@ -141,16 +164,15 @@
 | `ExpressionFurigana` | 日语常用 | 带假名标注的单词（支持 `<ruby>音声<rt>おんせい</rt></ruby>` 或 `音声[おんせい]`），模板自动提取纯假名显示在单词上方。 |
 | `ExpressionReading` | 日语可选 | 纯假名读音，如 `おんせい`。填写则优先用于上方读音与声调绘制；留空自动从 `ExpressionFurigana` 提取。 |
 | `IPA` | 仅英语版 | 英语国际音标，如 `/rɪˈpɒzətəri/`。可留空，模板自动从 OALD 10 / LDOCE5++ 词典提取并显示在单词上方。 |
-| `ExpressionAudio` | 常用音频 | 单词发音（如 `[sound:xxx.ogg]`），背面在假名/音标右侧显示播放按钮。 |
+| `ExpressionAudio` | 常用音频 | 单词发音（如 `[sound:xxx.ogg]`），背面显示为 `词` / `Word` 小胶囊播放键。 |
 
-### 二、例句与旧模板兼容字段
+### 二、例句与例句音频
 
 | 字段名 | 定位 | 含义与用法说明 |
 | :--- | :--- | :--- |
-| `Sentence` | 例句首选 | 完整例句，正/背面显示在单词下方并默认模糊遮罩。用 `<b>目标词</b>` 触发强调色高亮。 |
+| `Sentence` | 例句首选 | 完整例句（Yomitan 映射 `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}`），正/背面显示在单词下方并默认模糊遮罩，`<b>` 目标词自动高亮。 |
 | `SentenceFurigana` | 日语可选 | 带假名注音的例句。背面优先展示此字段，默认鼠标悬停汉字时显示假名。 |
-| `SentenceAudio` | 按需填写 | 整句例句发音（如动漫/影视切片），背面紧挨单词音频按钮多出一个播放键。 |
-| `ClozePrefix` / `ClozeBody` / `ClozeSuffix` | 旧卡兼容 | 三段式例句（目标词前 / 目标词 / 目标词后）。当 `Sentence` 为空时自动拼成完整高亮例句。 |
+| `SentenceAudio` | 按需填写 | 整句例句发音（如影视切片或 TTS 朗读），背面并排显示为 `句` / `Sent` 高亮小胶囊播放键。 |
 
 ### 三、词典释义、笔记与配图
 
@@ -162,7 +184,7 @@
 | `Picture` | 配图推荐 | 词头配图（番剧截图、场景图），背面显示在词头右侧，点击可放大灯箱查看；打 `NSFW` 标签自动重度模糊。 |
 | `DefinitionPicture` | 按需填写 | 释义区小插图，靠右浮动显示在词典正文内部，同样支持点击放大。 |
 
-### 四、声调、提示、来源与特殊卡型开关
+### 四、声调、提示、来源、词频留档与特殊卡型开关（仅 `Hitsuji-JP`，除 `Hint` / `MiscInfo` 外）
 
 | 字段名 | 定位 | 含义与用法说明 |
 | :--- | :--- | :--- |
@@ -171,4 +193,5 @@
 | `Hint` | 按需填写 | 正面记忆提示，以小字显示在正面例句下方。 |
 | `MiscInfo` | 按需填写 | 来源 / 补充备忘。背面底部默认折叠为 `▶ Source`，点开查看。 |
 | `IsSentenceCard` / `IsAudioCard` | 卡型开关 | 切换正面形态（平时留空）。`IsSentenceCard` 填任意字符 → 正面只看句子；`IsAudioCard` 填任意字符 → 听力卡（目标词遮成 `[...]`）。 |
-| `IsWordAndSentenceCard` / `IsClickCard` / `Frequency` / `FreqSort` | 留空即可 | 原版 Lapis 兼容保留字段，本模板默认正面显示「单词 + 模糊例句」并隐藏词频，平时留空即可。 |
+| `Frequency` | 隐藏保留 | 保留 Yomitan 导出的词频信息，卡片右上角保持隐藏不占位，界面更清爽。 |
+| `FreqSort` | 隐藏保留 | 纯数字词频排序辅助字段，不会显示在卡片上，方便在 Anki「浏览」界面按词频从小到大排序并重排新卡顺序（Reposition）。 |

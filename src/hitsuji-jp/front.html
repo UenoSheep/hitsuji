@@ -9,20 +9,20 @@
         {{#IsSentenceCard}}
           <div class="front-sentence">
             {{#Sentence}}{{kanji:Sentence}}{{/Sentence}}
-            {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{^SentenceFurigana}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/SentenceFurigana}}{{/Sentence}}
+            {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{/Sentence}}
           </div>
         {{/IsSentenceCard}}
 
         {{#IsAudioCard}}
           <div id="audio-card-front">
             <div class="audio-buttons">
-              {{#SentenceAudio}}{{SentenceAudio}}{{/SentenceAudio}}
-              {{^SentenceAudio}}{{ExpressionAudio}}{{/SentenceAudio}}
+              {{#SentenceAudio}}<span class="audio-slot audio-sentence fushi-sentence-audio" title="例句朗读">{{SentenceAudio}}</span>{{/SentenceAudio}}
+              {{^SentenceAudio}}{{#ExpressionAudio}}<span class="audio-slot audio-word" title="单词发音">{{ExpressionAudio}}</span>{{/ExpressionAudio}}{{/SentenceAudio}}
             </div>
             <div class="sentence-wrap blur-active" id="front-sentence-wrap" title="悬停预览 / 点击切换遮罩">
               <div class="sentence-content front-sentence">
                 {{#Sentence}}{{kanji:Sentence}}{{/Sentence}}
-                {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{^SentenceFurigana}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/SentenceFurigana}}{{/Sentence}}
+                {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{/Sentence}}
               </div>
             </div>
           </div>
@@ -32,7 +32,7 @@
           <div class="sentence-wrap blur-active" id="front-sentence-wrap" title="悬停预览 / 点击切换遮罩">
             <div class="sentence-content front-sentence">
               {{#Sentence}}{{kanji:Sentence}}{{/Sentence}}
-              {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{^SentenceFurigana}}{{ClozePrefix}}{{#ClozeBody}}<b>{{ClozeBody}}</b>{{/ClozeBody}}{{ClozeSuffix}}{{/SentenceFurigana}}{{/Sentence}}
+              {{^Sentence}}{{#SentenceFurigana}}{{kanji:SentenceFurigana}}{{/SentenceFurigana}}{{/Sentence}}
             </div>
           </div>
         {{/IsAudioCard}}{{/IsSentenceCard}}

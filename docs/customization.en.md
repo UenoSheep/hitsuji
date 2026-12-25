@@ -116,20 +116,43 @@ Desktop variables start with `--pc-` and mobile variables start with `--mobile-`
 
 ---
 
-## 5. Multi-Page Custom Notes & Legacy Migration
+## 5. Multi-Page Custom Notes, Audio Pills & Companion Plugin
 
-- **Multi-page custom notes**: Appending notes at the bottom of `Glossary` automatically creates a separate "Custom Notes" page (switchable with `< >` or `←` / `→`). Put `---` (or `<hr>`) on its own line to split into additional pages.
-- **Migrating from legacy Yomichan templates** (e.g. `日本語::Yomichan-単語` → `Hitsuji-JP`):
-  - `expression` → `Expression`
-  - `furigana` → `ExpressionFurigana`
-  - `audio` → `ExpressionAudio`
-  - `glossary-brief` → `Glossary`
-  - `pitch-accents` → `PitchPosition`
-  - `cloze-prefix / body / suffix` → `ClozePrefix / ClozeBody / ClozeSuffix`
+- **Multi-page custom notes**: Appending notes at the bottom of `Glossary` automatically creates a separate "Notes" page (switchable with `< >` or `←` / `→`). Includes the single-pass fix so pasting long notes with nested lists over a cloned `JMdict` entry stays cleanly on one page. Put `---` (or `<hr>`) on its own line to split into additional pages.
+- **Single-field `Sentence` & legacy archive**: Starting in `v2.0.0`, legacy 3-part Yomichan fields (`ClozePrefix` / `ClozeBody` / `ClozeSuffix`) are removed and new isolated Note Type IDs are used. Map `Sentence` in Yomitan directly to `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}`. Existing users with legacy 3-part cards can rename their old templates (e.g. `Hitsuji-JP-Legacy`) to keep them intact, or download the frozen final archive **`Hitsuji-JP-EN-v1.0.1-legacy.apkg`**.
+
+### Audio Pill Colors (`词` / `句` · `Word` / `Sent`)
+
+When both `ExpressionAudio` and `SentenceAudio` are present, they render side by side as compact pill buttons (`词` / `句` in `Hitsuji-JP`, `Word` / `Sent` in `Hitsuji-EN`). Customize colors under `.card.nightMode` or `.card:not(.nightMode)` in **Styling**:
+
+```css
+/* Word audio pill */
+--audio-word-bg: rgba(255, 255, 255, 0.08);
+--audio-word-bg-hover: rgba(255, 255, 255, 0.15);
+--audio-word-border: rgba(255, 255, 255, 0.14);
+--audio-word-fg: rgba(236, 238, 242, 0.90);
+
+/* Sentence audio pill */
+--audio-sentence-bg: rgba(56, 189, 248, 0.14);
+--audio-sentence-bg-hover: rgba(56, 189, 248, 0.24);
+--audio-sentence-border: rgba(125, 211, 252, 0.32);
+--audio-sentence-fg: #7dd3fc;
+```
+
+### Recommended Rules for Hitsuji Auto Audio
+
+| Note Type | Source Field | Target Audio Field | Notes |
+| :--- | :--- | :--- | :--- |
+| `Hitsuji-JP` | `Expression` | `ExpressionAudio` | Fallback TTS when word audio is missing |
+| `Hitsuji-JP` | `Sentence` | `SentenceAudio` | Full-sentence TTS audio |
+| `Hitsuji-EN` | `Expression` | `ExpressionAudio` | Fallback TTS when word audio is missing |
+| `Hitsuji-EN` | `Sentence` | `SentenceAudio` | Full-sentence TTS audio |
+
+> With Conservative Mode enabled (default), any field already containing `[sound:...]` (such as Yomitan audio) is skipped automatically.
 
 ---
 
-## 6. Complete Field Reference
+## 6. Complete Field Reference (`Hitsuji-JP`: 20 fields / `Hitsuji-EN`: 12 fields)
 
 ### Word, Reading / IPA & Audio
 
@@ -139,16 +162,15 @@ Desktop variables start with `--pc-` and mobile variables start with `--mobile-`
 | `ExpressionFurigana` | JP common | Furigana-annotated word (`<ruby>` HTML or `音声[おんせい]`). Plain kana is extracted automatically. |
 | `ExpressionReading` | JP optional | Plain kana reading. Overrides extracted furigana when filled. |
 | `IPA` | EN only | English IPA (e.g. `/ʃiːp/`). Leave empty to auto-extract from OALD 10 / LDOCE5++. |
-| `ExpressionAudio` | Common | Word audio (`[sound:...]`), renders play button beside reading/IPA. |
+| `ExpressionAudio` | Common | Word audio (`[sound:...]`), renders as the `词` / `Word` pill button. |
 
-### Sentence & Legacy Cloze Fields
+### Sentence & Sentence Audio
 
 | Field | Role | Description |
 | :--- | :--- | :--- |
-| `Sentence` | Preferred | Full example sentence (blurred by default). Wrap target word in `<b>...</b>` to highlight. |
+| `Sentence` | Preferred | Full example sentence (Yomitan: `{cloze-prefix}<b>{cloze-body}</b>{cloze-suffix}`), blurred by default; `<b>...</b>` words highlight automatically. |
 | `SentenceFurigana` | JP optional | Furigana-annotated sentence; shown on back with hover furigana by default. |
-| `SentenceAudio` | Optional | Sentence audio clip; adds a second play button next to word audio. |
-| `ClozePrefix` / `ClozeBody` / `ClozeSuffix` | Legacy | Three-part sentence fallback used automatically when `Sentence` is empty. |
+| `SentenceAudio` | Optional | Sentence audio clip; renders beside word audio as the highlighted `句` / `Sent` pill button. |
 
 ### Definitions, Notes & Images
 
@@ -160,7 +182,7 @@ Desktop variables start with `--pc-` and mobile variables start with `--mobile-`
 | `Picture` | Recommended | Header image beside the headword; click for lightbox zoom; blurred on `NSFW` tag. |
 | `DefinitionPicture` | Optional | Inline floated image inside the definition area; click to zoom. |
 
-### Pitch, Hints, Source & Card-Type Switches
+### Pitch, Hints, Source, Hidden Frequency Fields & Card-Type Switches (`Hitsuji-JP` only except `Hint` / `MiscInfo`)
 
 | Field | Role | Description |
 | :--- | :--- | :--- |
@@ -169,4 +191,5 @@ Desktop variables start with `--pc-` and mobile variables start with `--mobile-`
 | `Hint` | Optional | Small cue displayed under the sentence on the front side. |
 | `MiscInfo` | Optional | Source / extra notes collapsed under `▶ Source` at the bottom of the back side. |
 | `IsSentenceCard` / `IsAudioCard` | Card mode | Put any text in `IsSentenceCard` for sentence-only front; in `IsAudioCard` for listening card (`[...]`). |
-| `IsWordAndSentenceCard` / `IsClickCard` / `Frequency` / `FreqSort` | Leave empty | Kept for compatibility with original Lapis fields; unused by default. |
+| `Frequency` | Hidden (retained) | Preserves Yomitan frequency text while remaining hidden from the top-right corner for a clean card layout. |
+| `FreqSort` | Hidden (retained) | Numeric frequency column (never shown on cards) for sorting and repositioning new cards in Anki's browser. |
